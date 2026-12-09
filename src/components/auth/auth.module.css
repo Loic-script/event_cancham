@@ -599,37 +599,26 @@
   text-underline-offset: 3px;
 }
 
-.apropos {
-  position: relative;
-  z-index: 1;
-  margin-top: 22px;
-  text-align: center;
+.facts .apropos {
+  flex-basis: 100%;
+  font-size: 12px;
 }
 
 .apropos a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 18px;
-  border: 1px solid var(--champ);
-  border-radius: 999px;
-  background: #ffffff;
-  color: var(--texte);
-  font-size: 13.5px;
-  font-weight: 600;
+  margin: -8px 0;
+  padding: 8px 0;
+  color: rgba(255, 255, 255, 0.62);
   text-decoration: none;
-  transition: border-color 0.15s ease, color 0.15s ease;
-}
-
-.apropos svg {
-  flex: none;
-  color: var(--bleu);
 }
 
 .apropos a:hover {
-  border-color: var(--bleu);
-  color: var(--bleu);
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.apropos a:focus-visible {
+  outline-color: var(--bleu-clair);
 }
 
 @media (min-width: 1600px) {
@@ -707,11 +696,7 @@
 
   /* Centrée quand elle tient dans l'écran, alignée en haut quand elle dépasse (rien n'est coupé). */
   .defile > .card {
-    margin-top: auto;
-  }
-
-  .defile > .apropos {
-    margin-bottom: auto;
+    margin-block: auto;
   }
 }
 
@@ -806,6 +791,10 @@
     padding: 16px 0 40px;
   }
 
+  .facts .apropos {
+    flex-basis: auto;
+  }
+
   .formSide {
     padding: 30px 20px calc(32px + env(safe-area-inset-bottom));
     place-items: start center;
@@ -852,8 +841,7 @@
   .input,
   .eye,
   .submit,
-  .socialBtn,
-  .apropos a {
+  .socialBtn {
     transition: none;
   }
 }
