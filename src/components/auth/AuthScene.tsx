@@ -100,8 +100,8 @@ export function AuthScene({ headline, lead, cardTitle, inverse = false, charte =
               <Image src={LOGOS.impact261.src} alt="Impact 261" width={LOGOS.impact261.width} height={LOGOS.impact261.height} className={styles.parLogo} />
             </li>
           ) : null}
-          <li className={styles.apropos}>
-            <Link href="/a-propos">À propos</Link>
+          <li className={styles.mentions}>
+            <Link href="/mentions-legales">Mentions légales</Link>
           </li>
         </ul>
       </Glisse>

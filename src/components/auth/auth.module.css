@@ -599,25 +599,25 @@
   text-underline-offset: 3px;
 }
 
-.facts .apropos {
+.facts .mentions {
   flex-basis: 100%;
   font-size: 12px;
 }
 
-.apropos a {
+.mentions a {
   margin: -8px 0;
   padding: 8px 0;
   color: rgba(255, 255, 255, 0.62);
   text-decoration: none;
 }
 
-.apropos a:hover {
+.mentions a:hover {
   color: #ffffff;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.apropos a:focus-visible {
+.mentions a:focus-visible {
   outline-color: var(--bleu-clair);
 }
 
@@ -791,7 +791,7 @@
     padding: 16px 0 40px;
   }
 
-  .facts .apropos {
+  .facts .mentions {
     flex-basis: auto;
   }
 

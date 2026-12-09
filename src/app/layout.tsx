@@ -18,6 +18,9 @@ const openSans = Open_Sans({
 export const metadata: Metadata = {
   title: { default: "La Traversée", template: "%s · La Traversée" },
   description: "Plateforme des participants de La Traversée, le gala des 10 ans de la CanCham, vendredi 19 février 2027 au CCI Ivato, Antananarivo.",
+  authors: [{ name: "TwinsDev", url: "https://twinsdev.ucan-mih.com" }],
+  creator: "TwinsDev",
+  publisher: "CanCham Madagascar",
 };
 
 export const viewport: Viewport = {

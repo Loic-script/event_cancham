@@ -20,7 +20,7 @@ export function PageLegale({ titre, intro, miseAJour = true, children }: { titre
       </header>
       <main className={styles.contenu}>{children}</main>
       <footer className={styles.pied}>
-        <Link href="/a-propos">À propos</Link>
+        <Link href="/mentions-legales">Mentions légales</Link>
         <Link href="/confidentialite">Politique de confidentialité</Link>
         <Link href="/suppression-donnees">Suppression des données</Link>
         <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
