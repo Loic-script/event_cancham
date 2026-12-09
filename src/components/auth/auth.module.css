@@ -599,6 +599,39 @@
   text-underline-offset: 3px;
 }
 
+.apropos {
+  position: relative;
+  z-index: 1;
+  margin-top: 22px;
+  text-align: center;
+}
+
+.apropos a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--champ);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--texte);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.apropos svg {
+  flex: none;
+  color: var(--bleu);
+}
+
+.apropos a:hover {
+  border-color: var(--bleu);
+  color: var(--bleu);
+}
+
 @media (min-width: 1600px) {
   .page {
     --panel-pad: 72px;
@@ -674,7 +707,11 @@
 
   /* Centrée quand elle tient dans l'écran, alignée en haut quand elle dépasse (rien n'est coupé). */
   .defile > .card {
-    margin-block: auto;
+    margin-top: auto;
+  }
+
+  .defile > .apropos {
+    margin-bottom: auto;
   }
 }
 
@@ -815,7 +852,8 @@
   .input,
   .eye,
   .submit,
-  .socialBtn {
+  .socialBtn,
+  .apropos a {
     transition: none;
   }
 }

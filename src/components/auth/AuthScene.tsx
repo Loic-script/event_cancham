@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition, type ReactNode } from "react";
-import { CalendarIcon, MapPinIcon } from "@/components/app/icons";
+import { CalendarIcon, InfoIcon, MapPinIcon } from "@/components/app/icons";
 import { event } from "@/lib/evenement";
 import { AuthCountdown } from "./AuthCountdown";
 import { PanelSlideshow } from "./PanelSlideshow";
@@ -114,6 +114,12 @@ export function AuthScene({ headline, lead, cardTitle, inverse = false, charte =
                 {children}
               </section>
             </Glisse>
+            <p className={styles.apropos}>
+              <Link href="/a-propos">
+                <InfoIcon width={17} height={17} />
+                À propos de la plateforme
+              </Link>
+            </p>
           </div>
         </main>
       </Glisse>

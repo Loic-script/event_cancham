@@ -6,7 +6,7 @@ import styles from "./legal.module.css";
 export const CONTACT = "contact@cancham.mg";
 export const MISE_A_JOUR = "21 octobre 2026";
 
-export function PageLegale({ titre, intro, children }: { titre: string; intro: string; children: ReactNode }) {
+export function PageLegale({ titre, intro, miseAJour = true, children }: { titre: string; intro: string; miseAJour?: boolean; children: ReactNode }) {
   return (
     <div className={`${styles.page} theme-light`}>
       <header className={styles.bandeau}>
@@ -16,10 +16,11 @@ export function PageLegale({ titre, intro, children }: { titre: string; intro: s
         <p className={styles.sur}>La Traversée · Gala des 10 ans</p>
         <h1>{titre}</h1>
         <p className={styles.intro}>{intro}</p>
-        <p className={styles.date}>Dernière mise à jour : {MISE_A_JOUR}</p>
+        {miseAJour ? <p className={styles.date}>Dernière mise à jour : {MISE_A_JOUR}</p> : null}
       </header>
       <main className={styles.contenu}>{children}</main>
       <footer className={styles.pied}>
+        <Link href="/a-propos">À propos</Link>
         <Link href="/confidentialite">Politique de confidentialité</Link>
         <Link href="/suppression-donnees">Suppression des données</Link>
         <a href={`mailto:${CONTACT}`}>{CONTACT}</a>

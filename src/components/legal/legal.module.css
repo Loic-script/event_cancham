@@ -51,6 +51,107 @@
 .contenu a { font-weight: 700; color: var(--leaf-ink); text-underline-offset: 3px; }
 .contenu a:hover { text-decoration: underline; }
 
+.contenu .credits {
+  padding: 28px 28px 30px;
+  border-color: transparent;
+  background:
+    radial-gradient(80% 120% at 100% 0%, rgba(242, 107, 29, 0.2), transparent 62%),
+    linear-gradient(160deg, #173d6c 0%, #12305a 48%, #0f1d2c 100%);
+  color: #fff;
+}
+
+.contenu .creditsSur {
+  margin-top: 0;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.contenu .credits h2 {
+  margin-top: 6px;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.contenu .credits p {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.contenu .credits .creditsSur {
+  color: #ffb27a;
+}
+
+.contenu .equipe {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+  padding-left: 0;
+  list-style: none;
+}
+
+.contenu .equipe li {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #fff;
+}
+
+.contenu .equipe small {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.contenu .portfolio {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-top: 18px;
+  padding: 11px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.contenu .portfolio span {
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.contenu .portfolio:hover {
+  border-color: #ffb27a;
+  background: rgba(255, 255, 255, 0.1);
+  text-decoration: none;
+}
+
+.contenu .portfolio:focus-visible {
+  outline: 2px solid #ffb27a;
+  outline-offset: 3px;
+}
+
+@media (max-width: 519px) {
+  .contenu .credits { padding: 22px 18px 24px; }
+  .contenu .equipe { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contenu .portfolio { transition: none; }
+}
+
 .pied {
   display: flex;
   flex-wrap: wrap;
