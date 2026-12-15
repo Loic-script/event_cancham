@@ -4,7 +4,7 @@ import { LOGO_BLANC } from "@/lib/traversee/data";
 import styles from "./legal.module.css";
 
 export const CONTACT = "contact@cancham.mg";
-export const MISE_A_JOUR = "21 octobre 2026";
+export const MISE_A_JOUR = "15 décembre 2026";
 
 export function PageLegale({ titre, intro, miseAJour = true, children }: { titre: string; intro: string; miseAJour?: boolean; children: ReactNode }) {
   return (

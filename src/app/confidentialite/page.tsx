@@ -30,7 +30,7 @@ export default function ConfidentialitePage() {
             <strong>Connexion avec Facebook ou Google :</strong> votre nom, votre adresse e-mail et l’identifiant fourni par le service, uniquement pour créer votre compte et vous connecter. Nous ne publions jamais rien en votre nom.
           </li>
           <li>
-            <strong>Défi « J’y serai » :</strong> le lien de la publication que vous inscrivez et son nombre de réactions, relevé avec votre accord via Facebook Login pour établir le classement.
+            <strong>Défi « J’y serai » :</strong> le lien de la publication que vous inscrivez et son nombre de réactions, relevé par l’équipe CanCham sur votre publication publique, chaque jour ouvrable, pour établir le classement. Aucune connexion à votre compte Facebook n’est demandée.
           </li>
           <li>
             <strong>Vos contenus :</strong> publications, photos, vidéos, messages, demandes de rendez-vous, vidéos du livre d’or et liens de pitch que vous partagez sur la plateforme.

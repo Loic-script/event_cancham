@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { DownloadIcon, EyeIcon, FacebookIcon, SpinnerIcon } from "@/components/app/icons";
+import { useCallback, useRef, useState, type FormEvent } from "react";
+import { ClockIcon, DownloadIcon, EyeIcon } from "@/components/app/icons";
 import { useProfile } from "@/components/profile/useProfile";
 import { PostEmbed } from "@/components/social/PostEmbed";
 import { enregistrerPublication } from "@/app/(app)/defis/actions";
@@ -10,23 +10,20 @@ import type { MaParticipation, Participant } from "@/lib/defis";
 import { fullName } from "@/lib/evenement";
 import { parseSocialLink } from "@/lib/social/links";
 import { LEGENDE_JY_SERAI, PAGE_FACEBOOK } from "@/lib/traversee/data";
-import { CLASSEMENT_VISIBLE } from "@/lib/traversee/pitchs";
+import { ACTUALISATION_TOMBOLA, CLASSEMENT_VISIBLE } from "@/lib/traversee/pitchs";
 import { toast } from "@/lib/traversee/store";
 import { Modal } from "../Modal";
 import { ChoixPhotoProfil } from "../profil/ChoixPhotoProfil";
-import { Btn, Card, Champ, Direct, Note, Partie, Stat, Sur, ui } from "../ui";
+import { Btn, Card, Champ, Note, Partie, Stat, Sur, ui } from "../ui";
 import { Affiche, telechargeCanvas } from "./Affiche";
 import { Classement, type EntreeClassement } from "./Classement";
 import { GainTombola } from "./Tuiles";
 import styles from "./defis.module.css";
 
-// Heure de Madagascar : le serveur et le navigateur affichent la même heure de relevé.
-const HEURE = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Indian/Antananarivo" });
+const RELEVE = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Indian/Antananarivo" });
 
 type DefiTombolaProps = {
-  /** Publication enregistrée par ce compte, avec son dernier relevé de réactions. */
   maPublication: MaParticipation | null;
-  /** Publications du défi, transmises seulement quand le classement est ouvert aux participants. */
   classement: Participant[];
   monId: number;
 };
@@ -34,37 +31,8 @@ type DefiTombolaProps = {
 export function DefiTombola({ maPublication, classement, monId }: DefiTombolaProps) {
   const me = useProfile();
   const router = useRouter();
-  const [releve, setReleve] = useState(false);
-  const [erreurReleve, setErreurReleve] = useState<string | null>(null);
   const [changer, setChanger] = useState(false);
   const [envoi, setEnvoi] = useState(false);
-  const [fb, setFb] = useState<{ configured: boolean; connected: boolean; name?: string | null } | null>(null);
-
-  const chargerFb = useCallback(async () => {
-    try {
-      const r = await fetch("/api/facebook/status", { cache: "no-store" });
-      setFb((await r.json()) as { configured: boolean; connected: boolean; name?: string | null });
-    } catch {
-      setFb({ configured: false, connected: false });
-    }
-  }, []);
-
-  useEffect(() => {
-    const id = window.setTimeout(() => void chargerFb(), 0);
-    const retour = new URLSearchParams(window.location.search).get("facebook");
-    if (retour === "ok") toast("Compte Facebook connecté.");
-    if (retour === "refus") toast("Connexion Facebook annulée.");
-    if (retour === "erreur") toast("Connexion Facebook impossible. Vérifiez la configuration de l’application Meta.");
-    if (retour) window.history.replaceState(null, "", window.location.pathname);
-    return () => window.clearTimeout(id);
-  }, [chargerFb]);
-
-  async function deconnecterFb() {
-    await fetch("/api/facebook/logout", { method: "POST" });
-    setErreurReleve(null);
-    await chargerFb();
-    toast("Compte Facebook déconnecté.");
-  }
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const [lien, setLien] = useState("");
   const [apercu, setApercu] = useState<string | null>(null);
@@ -98,27 +66,6 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
     .sort((a, b) => b.r - a.r);
   const parsed = lienPub ? parseSocialLink(lienPub) : null;
 
-  /** Le serveur lit les réactions sur Facebook et les enregistre sur la publication de ce compte. */
-  async function relever(url: string, silencieux = false) {
-    setReleve(true);
-    try {
-      const r = await fetch(`/api/publications/reactions?url=${encodeURIComponent(url)}`, { cache: "no-store" });
-      const d = (await r.json()) as { ok: boolean; reactions?: number; message?: string; detail?: string | null };
-      if (d.ok) {
-        setErreurReleve(null);
-        if (!silencieux) toast(`${d.reactions ?? 0} réaction${(d.reactions ?? 0) > 1 ? "s" : ""} relevée${(d.reactions ?? 0) > 1 ? "s" : ""} sur Facebook.`);
-        router.refresh();
-      } else {
-        setErreurReleve(`${d.message ?? "Réactions indisponibles."}${d.detail ? ` (${d.detail})` : ""}`);
-        if (!silencieux) toast(d.message ?? "Réactions indisponibles.");
-      }
-    } catch {
-      setErreurReleve("Facebook n’a pas répondu. Réessayez dans un instant.");
-    } finally {
-      setReleve(false);
-    }
-  }
-
   async function enregistrerLien(e: FormEvent) {
     e.preventDefault();
     const u = lien.trim();
@@ -129,11 +76,8 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
     if (error) return toast(error);
     setLien("");
     setChanger(false);
-    setErreurReleve(null);
     toast(CLASSEMENT_VISIBLE ? "Publication suivie : vous entrez dans le classement." : "Publication enregistrée pour le défi.");
     router.refresh();
-    const p = parseSocialLink(u);
-    void relever(p.ok ? p.url : u, true);
   }
 
   async function copier() {
@@ -241,37 +185,13 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
                   </Note>
                   {parsed?.ok ? <PostEmbed link={parsed} height={320} /> : null}
                   <div className={styles.consigne}>
-                    <strong>Réactions réelles</strong>
-                    {fb?.connected ? (
-                      <span>
-                        Compte Facebook connecté{fb.name ? ` : ${fb.name}` : ""}. Les réactions sont lues directement sur votre publication.{" "}
-                        <button type="button" onClick={() => void deconnecterFb()} className="cursor-pointer font-bold text-gold underline-offset-4 hover:underline">
-                          Déconnecter
-                        </button>
-                      </span>
-                    ) : (
-                      <span>Pour afficher le vrai nombre de réactions, connectez le compte Facebook qui a publié.</span>
-                    )}
+                    <strong>Suivi des réactions</strong>
+                    <span>L’équipe CanCham relève les réactions de votre publication chaque jour ouvrable, du lundi au vendredi, à 16 h. Vous n’avez rien à connecter : gardez simplement votre publication en mode Public.</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {!fb?.connected ? (
-                      <Btn small variant="navy" href="/api/facebook/login?next=/defis/tombola" external>
-                        <FacebookIcon width={15} height={15} />
-                        Connecter mon Facebook
-                      </Btn>
-                    ) : null}
-                    <Btn small variant="primary" disabled={releve} onClick={() => void relever(lienPub)}>
-                      {releve ? <SpinnerIcon width={15} height={15} className="animate-spin" /> : null}
-                      Actualiser les réactions
-                    </Btn>
                     <Btn small onClick={() => setChanger(true)}>
                       Changer de lien
                     </Btn>
-                    {process.env.NODE_ENV !== "production" && fb?.connected ? (
-                      <a href={`/api/facebook/diag?url=${encodeURIComponent(lienPub)}`} target="_blank" rel="noreferrer" className="self-center text-[12px] font-semibold text-graphite-faint underline-offset-4 hover:underline">
-                        Détails techniques
-                      </a>
-                    ) : null}
                   </div>
                 </>
               ) : (
@@ -301,10 +221,11 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
           <li className={`${ui.card} ${styles.pasT}`}>
             <span className={styles.pasN}>5</span>
             <div className={styles.pasC}>
-              <h3>Suivez l’évolution en temps réel</h3>
+              <h3>Suivez l’évolution du classement</h3>
               {CLASSEMENT_VISIBLE ? (
                 <p className={styles.court}>
                   {!lienPub ? "Votre publication entre dans le classement dès que le lien est enregistré. " : moiRetire ? "Votre publication a été retirée du classement par l’équipe CanCham. " : "Votre publication est dans le classement. "}
+                  {ACTUALISATION_TOMBOLA}{" "}
                   <a
                     href="#suivi-tombola"
                     onClick={(e) => {
@@ -316,7 +237,7 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
                   </a>
                 </p>
               ) : (
-                <p className={styles.court}>{lienPub ? "Votre publication est enregistrée : actualisez ses réactions quand vous voulez." : "Enregistrez le lien de votre publication pour suivre ses réactions."} Le classement des publications sera affiché ici prochainement.</p>
+                <p className={styles.court}>{lienPub ? "Votre publication est enregistrée : ses réactions sont relevées chaque jour ouvrable à 16 h." : "Enregistrez le lien de votre publication pour suivre ses réactions."} Le classement des publications sera affiché ici prochainement.</p>
               )}
             </div>
           </li>
@@ -325,12 +246,16 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
 
       <div ref={suivi} id="suivi-tombola" className="scroll-mt-20" />
       <Partie n={3} titre="Suivi du défi">
+        <Note className="mb-4 flex items-start gap-2">
+          <ClockIcon width={18} height={18} className="mt-px flex-none" />
+          <span>{ACTUALISATION_TOMBOLA}</span>
+        </Note>
         <div className={ui.gLarge}>
           {CLASSEMENT_VISIBLE ? (
             <Card bleed>
               <div className={`${ui.pad} flex flex-wrap items-center justify-between gap-2.5 !pb-2`}>
                 <Sur className="!mb-0">Classement des publications</Sur>
-                <Direct>Réactions relevées sur Facebook</Direct>
+                <span className="text-[12px] font-semibold text-graphite-muted">Actualisé chaque jour ouvrable à 16 h</span>
               </div>
               <Classement entrees={entrees} />
             </Card>
@@ -347,22 +272,11 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
             text={
               !lienPub
                 ? CLASSEMENT_VISIBLE ? "Enregistrez votre lien pour entrer dans le classement" : "Enregistrez votre lien pour suivre ses réactions"
-                : erreurReleve
-                  ? erreurReleve
-                  : releve
-                    ? "Relevé en cours…"
-                    : moiR !== null && maPublication?.releveLe
-                      ? `réactions Facebook · ${maPublication.commentaires ?? 0} commentaires · ${maPublication.partages ?? 0} partages · relevé à ${HEURE.format(new Date(maPublication.releveLe)).replace(":", " h ")}`
-                      : "Réactions pas encore relevées : actualisez quand votre Facebook est connecté."
+                : moiR !== null && maPublication?.releveLe
+                  ? `réactions · relevé le ${RELEVE.format(new Date(maPublication.releveLe)).replace(":", " h ")}`
+                  : "Premier relevé au prochain jour ouvrable, à 16 h."
             }
-          >
-            {lienPub ? (
-              <Btn small className="mt-3" disabled={releve} onClick={() => void relever(lienPub)}>
-                {releve ? <SpinnerIcon width={15} height={15} className="animate-spin" /> : null}
-                Actualiser
-              </Btn>
-            ) : null}
-          </Stat>
+          />
         </div>
       </Partie>
     </>

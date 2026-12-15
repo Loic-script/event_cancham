@@ -399,6 +399,29 @@
 .retirer:hover { border-color: rgba(192, 23, 77, 0.35); background: #fff1f4; color: #c0174d; transform: translateY(-1px); }
 .retirer:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
 
+.releve input {
+  width: 104px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--graphite);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.releve input::placeholder { font-weight: 500; color: var(--graphite-faint); }
+.releve input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(31, 90, 160, 0.14); }
+
+@media (max-width: 900px) {
+  .releve input { font-size: 16px; }
+}
+
 @media (max-width: 639px) {
   .avecActions { flex-wrap: wrap; }
   .avecActions .actions { justify-content: flex-end; width: 100%; padding-top: 8px; border-top: 1px dashed var(--line); }

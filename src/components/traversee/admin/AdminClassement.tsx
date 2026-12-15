@@ -1,16 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { retirerDuClassement } from "@/app/(app)/defis/actions";
+import { useState, type FormEvent } from "react";
+import { enregistrerReleves, retirerDuClassement } from "@/app/(app)/defis/actions";
 import { TrashIcon } from "@/components/app/icons";
 import type { Participant } from "@/lib/defis";
 import { parseSocialLink } from "@/lib/social/links";
+import { ACTUALISATION_TOMBOLA } from "@/lib/traversee/pitchs";
 import { toast } from "@/lib/traversee/store";
 import { Confirmer } from "../Confirmer";
 import { Classement, LienPublication, type EntreeClassement } from "../defis/Classement";
 import cl from "../defis/classement.module.css";
-import { AvatarInitiales, Btn, Card, Recherche, Sur, ui } from "../ui";
+import { AvatarInitiales, Btn, Card, Note, Recherche, Sur, ui } from "../ui";
 import styles from "./candidatures.module.css";
 
 const RELEVE = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Indian/Antananarivo" });
@@ -20,6 +21,9 @@ export function AdminClassement({ publications }: { publications: Participant[] 
   const router = useRouter();
   const [q, setQ] = useState("");
   const [aRetirer, setARetirer] = useState<EntreeClassement | null>(null);
+  const [saisie, setSaisie] = useState<Record<string, string> | null>(null);
+  const [envoi, setEnvoi] = useState(false);
+  const remplis = saisie ? Object.entries(saisie).filter(([, v]) => v.trim() !== "") : [];
 
   const entrees: (EntreeClassement & { retire: boolean })[] = publications
     .map((c) => {
@@ -53,13 +57,25 @@ export function AdminClassement({ publications }: { publications: Participant[] 
     router.refresh();
   }
 
+  async function enregistrerSaisie(ev: FormEvent) {
+    ev.preventDefault();
+    if (!remplis.length) return toast("Saisissez le nombre de réactions d’au moins une publication.");
+    setEnvoi(true);
+    const { error, enregistres = 0 } = await enregistrerReleves(remplis.map(([id, v]) => ({ id, reactions: Number(v) })));
+    setEnvoi(false);
+    if (error) return toast(error);
+    toast(`${enregistres} relevé${enregistres > 1 ? "s" : ""} enregistré${enregistres > 1 ? "s" : ""}.`);
+    setSaisie(null);
+    router.refresh();
+  }
+
   return (
     <>
       <div className={styles.tete}>
         <div>
           <p className={styles.surtitre}>Défi 2 · Gagnez 3 000 000 Ar</p>
           <h1>Classement des participants</h1>
-          <p className={styles.chapo}>La publication « J’y serai » qui réunit le plus de réactions d’ici la fin du vote, pendant l’événement, l’emporte.</p>
+          <p className={styles.chapo}>La publication « J’y serai » qui réunit le plus de réactions d’ici la fin du vote, pendant l’événement, l’emporte. Relevé par l’équipe chaque jour ouvrable à 16 h : ouvrez chaque publication, puis saisissez son nombre de réactions.</p>
         </div>
         <div className={styles.chiffres}>
           <div>
@@ -79,6 +95,11 @@ export function AdminClassement({ publications }: { publications: Participant[] 
 
       <div className={`${styles.outils} mt-5`}>
         <Recherche value={q} onChange={setQ} placeholder="Retrouver un participant dans le classement…" label="Rechercher un participant" className={styles.recherche} />
+        {saisie === null && actives.length ? (
+          <Btn variant="primary" onClick={() => setSaisie({})}>
+            Saisir le relevé de 16 h
+          </Btn>
+        ) : null}
       </div>
       {ql ? (
         <div className={`${styles.resultats} mb-4`}>
@@ -99,28 +120,72 @@ export function AdminClassement({ publications }: { publications: Participant[] 
         </div>
       ) : null}
 
-      <Card bleed>
-        <div className={`${ui.pad} flex flex-wrap items-center justify-between gap-2.5 !pb-2`}>
-          <Sur className="!mb-0">Classement des publications</Sur>
-        </div>
-        {actives.length ? (
-          <Classement
-            entrees={actives}
-            avecPodium={false}
-            actions={(e) => (
-              <>
-                <LienPublication e={e} />
-                <button type="button" className={cl.retirer} onClick={() => setARetirer(e)} aria-label={`Retirer la publication de ${e.nom}`}>
-                  <TrashIcon width={14} height={14} />
-                  Retirer
-                </button>
-              </>
-            )}
-          />
-        ) : (
-          <p className={`${styles.aucune} mx-5 mb-5`}>Aucune publication enregistrée pour l’instant.</p>
-        )}
-      </Card>
+      <form onSubmit={(ev) => void enregistrerSaisie(ev)}>
+        {saisie !== null ? (
+          <Note className="mb-4">
+            Ouvrez chaque publication, puis saisissez son nombre de réactions. Seules les lignes remplies sont enregistrées, avec l’heure du relevé ; les autres gardent leur dernier relevé. Les participants voient : « {ACTUALISATION_TOMBOLA} »
+          </Note>
+        ) : null}
+        <Card bleed>
+          <div className={`${ui.pad} flex flex-wrap items-center justify-between gap-2.5 !pb-2`}>
+            <Sur className="!mb-0">Classement des publications</Sur>
+          </div>
+          {actives.length ? (
+            <Classement
+              entrees={actives}
+              avecPodium={false}
+              actions={(e) =>
+                saisie !== null && e.id ? (
+                  <>
+                    <LienPublication e={e} />
+                    <label className={cl.releve}>
+                      <span className="sr-only">Réactions de {e.nom}</span>
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        step={1}
+                        placeholder={String(e.r)}
+                        value={saisie[e.id] ?? ""}
+                        onChange={(ev) => {
+                          const id = e.id as string;
+                          const v = ev.target.value;
+                          setSaisie((s) => ({ ...(s ?? {}), [id]: v }));
+                        }}
+                      />
+                    </label>
+                  </>
+                ) : (
+                  <>
+                    <LienPublication e={e} />
+                    <button type="button" className={cl.retirer} onClick={() => setARetirer(e)} aria-label={`Retirer la publication de ${e.nom}`}>
+                      <TrashIcon width={14} height={14} />
+                      Retirer
+                    </button>
+                  </>
+                )
+              }
+            />
+          ) : (
+            <p className={`${styles.aucune} mx-5 mb-5`}>Aucune publication enregistrée pour l’instant.</p>
+          )}
+        </Card>
+        {saisie !== null ? (
+          <div className={styles.barreReleve}>
+            <span>
+              {remplis.length ? `${remplis.length} publication${remplis.length > 1 ? "s" : ""} à enregistrer` : "Aucune réaction saisie pour l’instant"}
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <Btn type="button" disabled={envoi} onClick={() => setSaisie(null)}>
+                Annuler
+              </Btn>
+              <Btn variant="primary" type="submit" disabled={envoi || !remplis.length}>
+                {envoi ? "Enregistrement…" : "Enregistrer le relevé"}
+              </Btn>
+            </div>
+          </div>
+        ) : null}
+      </form>
 
       {retirees.length ? (
         <Card bleed className="mt-5">

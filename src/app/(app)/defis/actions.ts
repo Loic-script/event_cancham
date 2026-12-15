@@ -76,6 +76,24 @@ export async function effacerNotePitch(id: unknown): Promise<Resultat> {
   return { error: null };
 }
 
+const REACTIONS_MAX = 10_000_000;
+
+export async function enregistrerReleves(valeurs: unknown): Promise<Resultat & { enregistres?: number }> {
+  if (!(await admin())) return { error: "Action réservée aux administrateurs." };
+  if (!Array.isArray(valeurs) || !valeurs.length || valeurs.length > 2000) return { error: "Saisissez le nombre de réactions d’au moins une publication." };
+  const lignes: { id: string; reactions: number }[] = [];
+  for (const v of valeurs) {
+    const { id, reactions } = (v ?? {}) as { id?: unknown; reactions?: unknown };
+    const n = Number(reactions);
+    if (typeof id !== "string" || !Number.isInteger(n) || n < 0 || n > REACTIONS_MAX) return { error: "Chaque relevé doit être un nombre entier de réactions, 0 ou plus." };
+    lignes.push({ id, reactions: n });
+  }
+  const releveLe = new Date();
+  const resultats = await prisma.$transaction(lignes.map((l) => prisma.participationDefi.updateMany({ where: { id: l.id, defi: "tombola" }, data: { reactions: l.reactions, releveLe } })));
+  rafraichir();
+  return { error: null, enregistres: resultats.reduce((a, r) => a + r.count, 0) };
+}
+
 /** Équipe : retire une publication du classement (ou la rétablit). */
 export async function retirerDuClassement(id: unknown, retire: unknown): Promise<Resultat> {
   if (!(await admin())) return { error: "Action réservée aux administrateurs." };
