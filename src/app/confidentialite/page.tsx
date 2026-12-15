@@ -55,7 +55,7 @@ export default function ConfidentialitePage() {
       <section>
         <h2>Qui peut les voir</h2>
         <p>
-          Votre profil public (nom, entreprise, fonction, secteur, présentation) est visible des participants connectés. Vos coordonnées, votre billet et vos messages privés ne sont accessibles qu’à vous, à vos interlocuteurs pour les messages, et à l’équipe d’organisation de CanCham Madagascar.
+          Votre profil public (nom, entreprise, fonction, secteur, présentation) est visible des participants connectés. Vos coordonnées, votre billet et vos messages privés ne sont accessibles qu’à vous, à vos interlocuteurs pour les messages, et à l’équipe d’organisation de CanCham Madagascar et à ses partenaires, pour un usage interne. Ils ne sont jamais montrés aux autres participants.
         </p>
       </section>
 

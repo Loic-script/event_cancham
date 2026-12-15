@@ -10,5 +10,6 @@ export const dynamic = "force-dynamic";
 export default async function AnnuairePage() {
   const user = await requireMembreActif();
   const [fiches, rdv] = await Promise.all([fichesInscrits(), rdvDe(user.id)]);
-  return <Annuaire participants={fiches.filter((p) => p.userId !== user.id)} mesRdv={rdv.filter((r) => r.etat === "confirme" || r.etat === "attente")} />;
+  const autres = fiches.filter((p) => p.userId !== user.id).map((p) => ({ ...p, email: "", phone: "", website: "", code: "" }));
+  return <Annuaire participants={autres} mesRdv={rdv.filter((r) => r.etat === "confirme" || r.etat === "attente")} />;
 }

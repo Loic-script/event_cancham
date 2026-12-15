@@ -45,7 +45,13 @@ export function Coordonnees() {
 
   return (
     <form action={action} className={`${ui.card} ${ui.pad} m-bleed mt-4 grid gap-4`}>
-      <Sur className="!mb-0">Compte</Sur>
+      <div>
+        <Sur className="!mb-0">Coordonnées</Sur>
+        <p className="mt-1.5 flex items-start gap-2 text-[13px] text-graphite-muted">
+          <LockIcon width={15} height={15} className="mt-0.5 shrink-0" />
+          Vos coordonnées ne sont pas partagées avec les autres participants. Elles restent à usage interne : l’équipe CanCham et ses partenaires.
+        </p>
+      </div>
       <Champ label="Adresse e-mail (pour vous connecter)" htmlFor="c-email">
         <div className="relative">
           <MailIcon width={17} height={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-graphite-faint" />
