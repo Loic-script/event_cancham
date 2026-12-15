@@ -41,6 +41,14 @@ export async function envoyerPitch(lien: unknown): Promise<Resultat> {
   return { error: null };
 }
 
+export async function supprimerPitch(): Promise<Resultat> {
+  const user = await membre();
+  if (!user) return { error: SANS_ACCES };
+  await prisma.participationDefi.deleteMany({ where: { defi: "pitch", userId: user.id } });
+  rafraichir();
+  return { error: null };
+}
+
 export async function enregistrerPublication(lien: unknown): Promise<Resultat> {
   const user = await membre();
   if (!user) return { error: SANS_ACCES };

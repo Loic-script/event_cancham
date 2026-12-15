@@ -2,11 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { envoyerPitch } from "@/app/(app)/defis/actions";
-import { CheckIcon, ExternalLinkIcon, LinkIcon, PlayIcon } from "@/components/app/icons";
+import { envoyerPitch, supprimerPitch } from "@/app/(app)/defis/actions";
+import { CheckIcon, ExternalLinkIcon, LinkIcon, PencilIcon, PlayIcon, TrashIcon } from "@/components/app/icons";
 import { useProfile } from "@/components/profile/useProfile";
 import type { MaParticipation } from "@/lib/defis";
 import { toast } from "@/lib/traversee/store";
+import { Confirmer } from "../Confirmer";
 import { Btn, Card, Champ, Etapes, Note, Partie, Sur, ui } from "../ui";
 import { GainPitch } from "./Tuiles";
 import styles from "./defis.module.css";
@@ -48,7 +49,12 @@ export function DefiPitch({ monPitch, aPublie }: { monPitch: MaParticipation | n
   const router = useRouter();
   const [envoi, setEnvoi] = useState(false);
   const [saisie, setSaisie] = useState<string | null>(null);
+  const [changer, setChanger] = useState(false);
+  const [aSupprimer, setASupprimer] = useState(false);
+  const [suppression, setSuppression] = useState(false);
+  const [erreurSuppression, setErreurSuppression] = useState<string | null>(null);
   const envoyeInfo = monPitch ? lienVideo(monPitch.lien) : null;
+  const formulaire = !monPitch || changer;
   const lien = saisie ?? (envoyeInfo ? envoyeInfo.url : "");
   const info = lienVideo(lien);
   const envoye = Boolean(envoyeInfo && info && info.url === envoyeInfo.url);
@@ -64,12 +70,31 @@ export function DefiPitch({ monPitch, aPublie }: { monPitch: MaParticipation | n
     setEnvoi(false);
     if (error) return toast(error);
     setSaisie(null);
+    setChanger(false);
     toast(`Pitch envoyé : le lien ${info.service} est transmis au jury.`);
+    router.refresh();
+  }
+
+  async function supprimer() {
+    setSuppression(true);
+    setErreurSuppression(null);
+    const { error } = await supprimerPitch();
+    setSuppression(false);
+    if (error) return setErreurSuppression(error);
+    setASupprimer(false);
+    setChanger(false);
+    setSaisie(null);
+    toast("Lien supprimé : votre candidature au défi est retirée.");
     router.refresh();
   }
 
   return (
     <>
+      {aSupprimer ? (
+        <Confirmer titre="Supprimer le lien de votre vidéo pitch ?" action="Supprimer le lien" enCours={suppression} erreur={erreurSuppression} onConfirmer={() => void supprimer()} onClose={() => setASupprimer(false)}>
+          <p>Votre candidature au défi « Gagnez un voyage au Canada » est retirée, avec l’avis du jury s’il y en a un. Vous pourrez envoyer un nouveau lien avant le 12 février.</p>
+        </Confirmer>
+      ) : null}
       <Partie n={1} titre="Ce qu’on gagne">
         <GainPitch />
       </Partie>
@@ -85,16 +110,51 @@ export function DefiPitch({ monPitch, aPublie }: { monPitch: MaParticipation | n
                 { titre: "Envoyez la vidéo pitch de votre entreprise", fait: Boolean(monPitch), detail: "Avant le 12 février." },
               ]}
             />
-            {envoye && envoyeInfo ? (
-              <Note tone="green">
-                Pitch envoyé : votre vidéo {envoyeInfo.service} est transmise au jury.{" "}
-                <a href={envoyeInfo.url} target="_blank" rel="noreferrer" className="font-bold underline">
-                  Ouvrir ma vidéo
-                </a>
-              </Note>
-            ) : (
+            {!formulaire && envoyeInfo ? (
+              <>
+                <Note tone="green">Pitch envoyé : votre vidéo {envoyeInfo.service} est transmise au jury.</Note>
+                <div className={styles.lienVideo}>
+                  <span className={styles.lienVideoIco}>
+                    <PlayIcon width={16} height={16} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <strong>{envoyeInfo.service}</strong>
+                    <small>{envoyeInfo.url.replace(/^https?:\/\//i, "")}</small>
+                  </div>
+                  <a href={envoyeInfo.url} target="_blank" rel="noreferrer" className={styles.lienVideoOuvrir}>
+                    Ouvrir
+                    <ExternalLinkIcon width={14} height={14} />
+                  </a>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Btn
+                    small
+                    onClick={() => {
+                      setSaisie(envoyeInfo.url);
+                      setChanger(true);
+                    }}
+                  >
+                    <PencilIcon width={15} height={15} />
+                    Modifier le lien
+                  </Btn>
+                  <Btn
+                    small
+                    className="!text-[#c0174d] hover:!border-[#c0174d]"
+                    onClick={() => {
+                      setErreurSuppression(null);
+                      setASupprimer(true);
+                    }}
+                  >
+                    <TrashIcon width={15} height={15} />
+                    Supprimer le lien
+                  </Btn>
+                </div>
+              </>
+            ) : null}
+            {formulaire ? (
               <Note>Collez le lien de votre vidéo pitch : Google Drive, YouTube, Vimeo, Dropbox ou OneDrive.</Note>
-            )}
+            ) : null}
+            {formulaire ? (
             <form onSubmit={(e) => void envoyer(e)} noValidate className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
               <Champ
                 label="Lien de votre vidéo pitch"
@@ -145,15 +205,28 @@ export function DefiPitch({ monPitch, aPublie }: { monPitch: MaParticipation | n
                     "Envoyer mon pitch"
                   )}
                 </Btn>
+                {changer ? (
+                  <Btn
+                    type="button"
+                    onClick={() => {
+                      setChanger(false);
+                      setSaisie(null);
+                    }}
+                  >
+                    Annuler
+                  </Btn>
+                ) : null}
               </div>
+              {changer ? <p className="text-[13px] text-graphite-muted">Le nouveau lien remplace le précédent ; l’avis du jury, s’il y en a un, est effacé.</p> : null}
             </form>
+            ) : null}
           </Card>
           <Card pad bleed className="grid gap-4">
             <Sur className="!mb-0">Comment le gagnant est choisi</Sur>
             <ol className={styles.selection}>
               <li>
                 <b>Présélection par le jury</b>
-                <span>Le jury retient 10 demi-finalistes, dévoilés à J-5, le 14 février.</span>
+                <span>Le jury retient 10 demi-finalistes, dévoilés le 19 février.</span>
               </li>
               <li>
                 <b>Premier vote des participants</b>
@@ -173,10 +246,9 @@ export function DefiPitch({ monPitch, aPublie }: { monPitch: MaParticipation | n
         </div>
       </Partie>
 
-      {/* Demi-finalistes, vote du public et finale : à construire sur la base une fois la sélection du jury dévoilée (14 février). */}
       <Partie n={3} titre="Suivi du défi">
         <Card pad bleed className="grid gap-1.5">
-          <strong className="text-graphite">Les 10 demi-finalistes seront dévoilés le 14 février.</strong>
+          <strong className="text-graphite">Les 10 demi-finalistes seront dévoilés le 19 février.</strong>
           <p className="text-graphite-muted">Vous pourrez alors regarder leurs pitchs et voter pour votre projet préféré. La finale se joue en direct pendant le Gala, le 19 février.</p>
         </Card>
       </Partie>
