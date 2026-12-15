@@ -13,7 +13,7 @@ test.afterAll(() => {
   supprimer([paye.id, ...(u ? [u.id] : [])]);
 });
 
-test("inscription par le formulaire : le règlement du billet vient tout de suite", async ({ page }) => {
+test("inscription par le formulaire : l’inscription attend la validation de l’équipe", async ({ page }) => {
   await page.goto("/inscription");
   await page.fill("#register-lastName", "Rakoto");
   await page.fill("#register-firstName", "Miora");
@@ -24,11 +24,10 @@ test("inscription par le formulaire : le règlement du billet vient tout de suit
   await page.fill("#register-password", "Traversee2026!");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
 
-  // Compte en attente : le paiement s'affiche avant le parcours d'accueil, qui reste fermé tant que le billet n'est pas réglé.
-  await expect(page).toHaveURL(/\/paiement$/);
-  await expect(page.getByRole("button", { name: "MVola" })).toBeVisible();
+  await expect(page).toHaveURL(/\/en-attente$/);
+  await expect(page.getByText("Inscription en cours de validation")).toBeVisible();
   await page.goto("/bienvenue");
-  await expect(page).toHaveURL(/\/paiement$/);
+  await expect(page).toHaveURL(/\/en-attente$/);
 
   const u = utilisateur(email);
   expect(u?.statut).toBe("EN_ATTENTE");

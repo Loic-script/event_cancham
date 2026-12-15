@@ -1,6 +1,6 @@
 import { PAGE_COMPLETER, profilIncomplet } from "@/lib/coordonnees";
 import { prisma } from "@/lib/prisma";
-import { PAGE_ATTENTE, PAGE_PAIEMENT } from "@/lib/session";
+import { PAGE_ATTENTE } from "@/lib/session";
 
 /**
  * Parcours d'accueil (/bienvenue) : après le règlement du billet, puis à chaque connexion tant qu'il n'est pas terminé.
@@ -63,7 +63,7 @@ export async function etatParcours(userId: number): Promise<EtatParcours> {
 }
 
 /**
- * Page où envoyer un compte après la connexion ou l'inscription : règlement du billet tant que l'accès n'est pas ouvert,
+ * Page où envoyer un compte après la connexion ou l'inscription : page d’attente tant que l’équipe n’a pas ouvert l’accès,
  * sinon la page demandée. Le parcours d'accueil ne s'ouvre qu'une fois, à l'arrivée (`parcours: true`, après le paiement
  * ou le premier mot de passe d'un compte créé par un administrateur) ; aux connexions suivantes, c'est le rappel en bas
  * de l'espace qui invite à compléter le profil.
@@ -74,7 +74,7 @@ export async function pageApresConnexion(userId: number, next = "/", { parcours 
   if (u.acces === "ADMIN") return next === "/" ? "/admin" : next;
   if (u.statut === "REFUSE") return PAGE_ATTENTE;
   if (u.statut === "EN_ATTENTE" && profilIncomplet(u)) return PAGE_COMPLETER;
-  if (u.statut === "EN_ATTENTE") return PAGE_PAIEMENT;
+  if (u.statut === "EN_ATTENTE") return PAGE_ATTENTE;
   if (!parcours || etatDe(u).termine) return next;
   return next === "/" ? PAGE_PARCOURS : `${PAGE_PARCOURS}?next=${encodeURIComponent(next)}`;
 }

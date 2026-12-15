@@ -91,8 +91,6 @@ export async function requireUser(): Promise<SessionUser> {
 }
 
 export const PAGE_ATTENTE = "/en-attente";
-/** Règlement du billet : un membre dont l'inscription n'est pas encore ouverte y est renvoyé. */
-export const PAGE_PAIEMENT = "/paiement";
 
 /** Espace participant : administrateurs, et membres dont l'inscription est validée. */
 export function aAccesEspace(user: Pick<SessionUser, "acces" | "statut">): boolean {
@@ -102,7 +100,7 @@ export function aAccesEspace(user: Pick<SessionUser, "acces" | "statut">): boole
 /** Comme requireUser, mais renvoie un membre sans accès vers le paiement (inscription en attente) ou la page d'attente (refus). */
 export async function requireMembreActif(): Promise<SessionUser> {
   const user = await requireUser();
-  if (!aAccesEspace(user)) redirect(user.statut === "EN_ATTENTE" ? PAGE_PAIEMENT : PAGE_ATTENTE);
+  if (!aAccesEspace(user)) redirect(PAGE_ATTENTE);
   return user;
 }
 

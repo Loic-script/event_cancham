@@ -6,7 +6,7 @@ import { LOGIN_PATH, safeNext } from "@/lib/auth";
 import { PAGE_COMPLETER, profilIncomplet } from "@/lib/coordonnees";
 import { event } from "@/lib/evenement";
 import { etatParcours } from "@/lib/parcours";
-import { aAccesEspace, getCurrentUser, PAGE_ATTENTE, PAGE_PAIEMENT } from "@/lib/session";
+import { aAccesEspace, getCurrentUser, PAGE_ATTENTE } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: { absolute: "Bienvenue – La Traversée" },
@@ -30,7 +30,7 @@ export default async function BienvenuePage(props: PageProps<"/bienvenue">) {
   if (user.statut === "REFUSE") redirect(PAGE_ATTENTE);
   if (user.statut === "EN_ATTENTE" && profilIncomplet(user)) redirect(PAGE_COMPLETER);
   // Le billet se règle avant le parcours : il ouvre l'accès.
-  if (!aAccesEspace(user)) redirect(PAGE_PAIEMENT);
+  if (!aAccesEspace(user)) redirect(PAGE_ATTENTE);
 
   const sp = await props.searchParams;
   const next = safeNext(premier(sp.next));
