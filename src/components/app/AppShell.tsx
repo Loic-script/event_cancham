@@ -30,8 +30,8 @@ const NAV: NavSection[] = [
     items: [
       { href: "/", label: "Accueil", icon: ICONES.accueil },
       { href: "/programme", label: "Programme", icon: ICONES.programme },
-      { href: "/defis/pitch", label: "Gagnez un voyage au Canada", icon: ICONES.trophee },
       { href: "/defis/tombola", label: "Gagnez 3 000 000 Ar", icon: ICONES.cadeau },
+      { href: "/defis/pitch", label: "Gagnez un voyage au Canada", icon: ICONES.trophee },
     ],
   },
   {
