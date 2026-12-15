@@ -38,6 +38,19 @@ function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
 
+export async function accesDeJeton(token: string): Promise<SessionUser["acces"] | null> {
+  try {
+    const session = await prisma.session.findUnique({
+      where: { tokenHash: hashToken(token) },
+      select: { expiresAt: true, user: { select: { acces: true } } },
+    });
+    if (!session || session.expiresAt <= new Date()) return null;
+    return session.user.acces;
+  } catch {
+    return null;
+  }
+}
+
 export async function createSession(userId: number): Promise<void> {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);

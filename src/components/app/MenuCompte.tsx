@@ -7,7 +7,7 @@ import { logout } from "@/app/connexion/actions";
 import { useProfile, useSessionIdentity } from "@/components/profile/useProfile";
 import { fullName } from "@/lib/evenement";
 import { Avatar } from "./Avatar";
-import { ChevronRightIcon, LogOutIcon, MegaphoneIcon, TicketIcon, UserIcon } from "./icons";
+import { ChevronRightIcon, LogOutIcon, TicketIcon, UserIcon } from "./icons";
 import styles from "./menuCompte.module.css";
 
 export function MenuCompte({ admin }: { admin: boolean }) {
@@ -80,14 +80,6 @@ export function MenuCompte({ admin }: { admin: boolean }) {
                 <TicketIcon width={18} height={18} />
               </span>
               Mon billet
-            </Link>
-          ) : null}
-          {!admin && estAdmin ? (
-            <Link href="/admin" className={styles.option} role="menuitem">
-              <span className={styles.icone}>
-                <MegaphoneIcon width={18} height={18} />
-              </span>
-              Back-office CanCham
             </Link>
           ) : null}
           <div className={styles.separateur} />
