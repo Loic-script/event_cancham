@@ -48,7 +48,7 @@ export default function SuppressionDonneesPage() {
         <h2>Ce qui est supprimé</h2>
         <ul>
           <li>Votre compte, votre profil et votre photo.</li>
-          <li>Vos identifiants Facebook ou Google et le lien de votre publication « J’y serai ».</li>
+          <li>Vos identifiants Facebook ou Google et le lien du compte Facebook inscrit au défi « J’y serai ».</li>
           <li>Vos sessions de connexion et votre billet.</li>
         </ul>
         <p>

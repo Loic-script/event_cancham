@@ -8,7 +8,7 @@ import { PostEmbed } from "@/components/social/PostEmbed";
 import { enregistrerPublication } from "@/app/(app)/defis/actions";
 import type { MaParticipation, Participant } from "@/lib/defis";
 import { fullName } from "@/lib/evenement";
-import { parseSocialLink } from "@/lib/social/links";
+import { parseFacebookCompte, parseSocialLink } from "@/lib/social/links";
 import { LEGENDE_JY_SERAI, PAGE_FACEBOOK } from "@/lib/traversee/data";
 import { ACTUALISATION_TOMBOLA, CLASSEMENT_VISIBLE } from "@/lib/traversee/pitchs";
 import { toast } from "@/lib/traversee/store";
@@ -60,7 +60,7 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
         photo: c.photo ?? undefined,
         initiales: c.porteur,
         lien: p.ok ? p.url : c.lien,
-        reseau: p.ok && (p.network === "facebook" || p.network === "instagram") ? p.network : null,
+        reseau: p.ok ? p.network : /facebook\.com/i.test(c.lien) ? "facebook" : null,
       };
     })
     .sort((a, b) => b.r - a.r);
@@ -69,14 +69,15 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
   async function enregistrerLien(e: FormEvent) {
     e.preventDefault();
     const u = lien.trim();
-    if (!/^https?:\/\/\S+\.\S+/.test(u)) return toast("Collez le lien complet de votre publication.");
+    const compte = parseFacebookCompte(u);
+    if (!compte.ok) return toast(compte.message);
     setEnvoi(true);
     const { error } = await enregistrerPublication(u);
     setEnvoi(false);
     if (error) return toast(error);
     setLien("");
     setChanger(false);
-    toast(CLASSEMENT_VISIBLE ? "Publication suivie : vous entrez dans le classement." : "Publication enregistrée pour le défi.");
+    toast(CLASSEMENT_VISIBLE ? "Compte Facebook enregistré : vous entrez dans le classement." : "Compte Facebook enregistré pour le défi.");
     router.refresh();
   }
 
@@ -177,16 +178,19 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
           <li className={`${ui.card} ${styles.pasT}`}>
             <span className={styles.pasN}>4</span>
             <div className={styles.pasC}>
-              <h3>Copiez le lien de votre publication ici</h3>
+              <h3>Collez ici le lien de votre compte Facebook</h3>
               {lienPub && !changer ? (
                 <>
                   <Note>
-                    Publication suivie : <b style={{ overflowWrap: "anywhere" }}>{lienPub}</b>
+                    Compte Facebook enregistré :{" "}
+                    <a href={lienPub} target="_blank" rel="noopener noreferrer" className="font-bold underline-offset-4 hover:underline" style={{ overflowWrap: "anywhere" }}>
+                      {lienPub}
+                    </a>
                   </Note>
                   {parsed?.ok ? <PostEmbed link={parsed} height={320} /> : null}
                   <div className={styles.consigne}>
                     <strong>Suivi des réactions</strong>
-                    <span>L’équipe CanCham relève les réactions de votre publication chaque jour ouvrable, du lundi au vendredi, à 16 h. Vous n’avez rien à connecter : gardez simplement votre publication en mode Public.</span>
+                    <span>L’équipe CanCham retrouve votre publication « J’y serai » sur ce compte et relève ses réactions chaque jour ouvrable, du lundi au vendredi, à 16 h. Vous n’avez rien à connecter : gardez simplement la publication en mode Public.</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Btn small onClick={() => setChanger(true)}>
@@ -196,8 +200,8 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
                 </>
               ) : (
                 <form onSubmit={(e) => void enregistrerLien(e)} className={styles.formLien}>
-                  <Champ label="Lien Facebook, Instagram ou LinkedIn" htmlFor="l-pub">
-                    <input id="l-pub" type="url" inputMode="url" required value={lien} onChange={(e) => setLien(e.target.value)} placeholder="https://…" className={ui.saisie} />
+                  <Champ label="Lien de votre compte Facebook" htmlFor="l-pub" hint="Sur Facebook, ouvrez votre profil, puis copiez l’adresse de la page (ou « … » puis « Copier le lien du profil »).">
+                    <input id="l-pub" type="url" inputMode="url" required value={lien} onChange={(e) => setLien(e.target.value)} placeholder="https://www.facebook.com/votre.nom" className={ui.saisie} />
                   </Champ>
                   <div className="flex flex-wrap gap-2">
                     <Btn variant="primary" type="submit" disabled={envoi}>
@@ -224,7 +228,7 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
               <h3>Suivez l’évolution du classement</h3>
               {CLASSEMENT_VISIBLE ? (
                 <p className={styles.court}>
-                  {!lienPub ? "Votre publication entre dans le classement dès que le lien est enregistré. " : moiRetire ? "Votre publication a été retirée du classement par l’équipe CanCham. " : "Votre publication est dans le classement. "}
+                  {!lienPub ? "Votre publication entre dans le classement dès que le lien de votre compte est enregistré. " : moiRetire ? "Votre publication a été retirée du classement par l’équipe CanCham. " : "Votre publication est dans le classement. "}
                   {ACTUALISATION_TOMBOLA}{" "}
                   <a
                     href="#suivi-tombola"
@@ -237,7 +241,7 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
                   </a>
                 </p>
               ) : (
-                <p className={styles.court}>{lienPub ? "Votre publication est enregistrée : ses réactions sont relevées chaque jour ouvrable à 16 h." : "Enregistrez le lien de votre publication pour suivre ses réactions."} Le classement des publications sera affiché ici prochainement.</p>
+                <p className={styles.court}>{lienPub ? "Votre compte est enregistré : les réactions de votre publication sont relevées chaque jour ouvrable à 16 h." : "Enregistrez le lien de votre compte Facebook pour suivre les réactions de votre publication."} Le classement des publications sera affiché ici prochainement.</p>
               )}
             </div>
           </li>
@@ -271,7 +275,7 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
             value={lienPub && moiR !== null ? moiR : "—"}
             text={
               !lienPub
-                ? CLASSEMENT_VISIBLE ? "Enregistrez votre lien pour entrer dans le classement" : "Enregistrez votre lien pour suivre ses réactions"
+                ? CLASSEMENT_VISIBLE ? "Enregistrez le lien de votre compte Facebook pour entrer dans le classement" : "Enregistrez le lien de votre compte Facebook pour suivre vos réactions"
                 : moiR !== null && maPublication?.releveLe
                   ? `réactions · relevé le ${RELEVE.format(new Date(maPublication.releveLe)).replace(":", " h ")}`
                   : "Premier relevé au prochain jour ouvrable, à 16 h."

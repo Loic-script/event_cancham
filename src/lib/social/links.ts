@@ -77,6 +77,26 @@ function parseFacebook(u: URL): ParsedLink {
   };
 }
 
+const HORS_COMPTE = new Set(["groups", "events", "marketplace", "gaming", "login", "login.php", "home.php", "search", "hashtag", "help", "settings", "notifications", "messages", "friends", "bookmarks", "watch"]);
+
+export function parseFacebookCompte(raw: string): { ok: true; url: string } | { ok: false; message: string } {
+  const u = raw.length <= 500 ? toUrl(raw) : null;
+  if (!u) return { ok: false, message: "Collez le lien de votre compte Facebook." };
+  const host = u.hostname.toLowerCase().replace(/^(www|m|web|mobile)\./, "");
+  if (!hostMatches(host, ["facebook.com", "fb.com"])) return { ok: false, message: "Le lien doit mener à votre compte Facebook (facebook.com/…)." };
+  const path = u.pathname.replace(/\/+$/, "");
+  const premier = (path.split("/")[1] ?? "").toLowerCase();
+  const erreur = { ok: false as const, message: "Ce lien ne mène pas à un compte. Ouvrez votre profil Facebook, puis copiez son adresse." };
+  if (!premier || HORS_COMPTE.has(premier)) return erreur;
+  const propre = new URL(`https://www.facebook.com${path}`);
+  if (premier === "profile.php") {
+    const id = u.searchParams.get("id") ?? "";
+    if (!/^\d+$/.test(id)) return erreur;
+    propre.searchParams.set("id", id);
+  }
+  return { ok: true, url: propre.toString() };
+}
+
 export function parseSocialLink(raw: string): ParsedLink {
   if (!raw.trim()) return { ok: false, reason: "empty" };
   const u = toUrl(raw);

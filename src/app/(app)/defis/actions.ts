@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
-import { parseSocialLink } from "@/lib/social/links";
+import { parseFacebookCompte } from "@/lib/social/links";
 import { NOTE_MAX } from "@/lib/traversee/pitchs";
 
 type Resultat = { error: string | null };
@@ -41,12 +41,11 @@ export async function envoyerPitch(lien: unknown): Promise<Resultat> {
   return { error: null };
 }
 
-/** Défi 2 : lien de la publication « J'y serai » (Facebook, Instagram ou LinkedIn). */
 export async function enregistrerPublication(lien: unknown): Promise<Resultat> {
   const user = await membre();
   if (!user) return { error: SANS_ACCES };
-  const parsed = parseSocialLink(typeof lien === "string" ? lien.trim() : "");
-  if (!parsed.ok) return { error: "Collez le lien complet de votre publication Facebook, Instagram ou LinkedIn." };
+  const parsed = parseFacebookCompte(typeof lien === "string" ? lien.trim() : "");
+  if (!parsed.ok) return { error: parsed.message };
   await prisma.participationDefi.upsert({
     where: { defi_userId: { defi: "tombola", userId: user.id } },
     create: { defi: "tombola", userId: user.id, lien: parsed.url },

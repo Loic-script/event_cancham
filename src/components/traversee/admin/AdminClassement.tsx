@@ -36,7 +36,7 @@ export function AdminClassement({ publications }: { publications: Participant[] 
         moi: false,
         photo: c.photo ?? undefined,
         lien: p.ok ? p.url : c.lien,
-        reseau: p.ok && (p.network === "facebook" || p.network === "instagram") ? p.network : null,
+        reseau: p.ok ? p.network : /facebook\.com/i.test(c.lien) ? "facebook" : null,
         retire: c.retire,
       };
     })
@@ -75,7 +75,7 @@ export function AdminClassement({ publications }: { publications: Participant[] 
         <div>
           <p className={styles.surtitre}>Défi 2 · Gagnez 3 000 000 Ar</p>
           <h1>Classement des participants</h1>
-          <p className={styles.chapo}>La publication « J’y serai » qui réunit le plus de réactions d’ici la fin du vote, pendant l’événement, l’emporte. Relevé par l’équipe chaque jour ouvrable à 16 h : ouvrez chaque publication, puis saisissez son nombre de réactions.</p>
+          <p className={styles.chapo}>La publication « J’y serai » qui réunit le plus de réactions d’ici la fin du vote, pendant l’événement, l’emporte. Relevé par l’équipe chaque jour ouvrable à 16 h : ouvrez le compte Facebook de chaque participant, retrouvez sa publication « J’y serai », puis saisissez son nombre de réactions.</p>
         </div>
         <div className={styles.chiffres}>
           <div>
@@ -123,7 +123,7 @@ export function AdminClassement({ publications }: { publications: Participant[] 
       <form onSubmit={(ev) => void enregistrerSaisie(ev)}>
         {saisie !== null ? (
           <Note className="mb-4">
-            Ouvrez chaque publication, puis saisissez son nombre de réactions. Seules les lignes remplies sont enregistrées, avec l’heure du relevé ; les autres gardent leur dernier relevé. Les participants voient : « {ACTUALISATION_TOMBOLA} »
+            Ouvrez chaque compte, retrouvez la publication « J’y serai », puis saisissez son nombre de réactions. Seules les lignes remplies sont enregistrées, avec l’heure du relevé ; les autres gardent leur dernier relevé. Les participants voient : « {ACTUALISATION_TOMBOLA} »
           </Note>
         ) : null}
         <Card bleed>

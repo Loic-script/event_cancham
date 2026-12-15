@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ExternalLinkIcon, FacebookIcon, InstagramIcon } from "@/components/app/icons";
+import { parseSocialLink } from "@/lib/social/links";
 import { AvatarInitiales } from "../ui";
 import styles from "./classement.module.css";
 
@@ -10,17 +11,18 @@ export type EntreeClassement = { id?: string; nom: string; r: number; moi: boole
 export function LienPublication({ e, compact = false }: { e: EntreeClassement; compact?: boolean }) {
   if (!e.lien) return null;
   const icone = e.reseau === "instagram" ? <InstagramIcon width={15} height={15} /> : e.reseau === "facebook" ? <FacebookIcon width={15} height={15} /> : <ExternalLinkIcon width={14} height={14} />;
+  const texte = parseSocialLink(e.lien).ok ? "Voir la publication" : "Voir le compte";
   return (
     <a
       href={e.lien}
       target="_blank"
       rel="noopener noreferrer"
       className={`${styles.lienPub} ${compact ? styles.lienCompact : ""} ${e.reseau ? styles[e.reseau] : ""}`}
-      aria-label={`Voir la publication de ${e.nom}`}
-      title="Voir la publication"
+      aria-label={`${texte} de ${e.nom}`}
+      title={texte}
     >
       {icone}
-      {compact ? null : <span>Voir la publication</span>}
+      {compact ? null : <span>{texte}</span>}
     </a>
   );
 }
