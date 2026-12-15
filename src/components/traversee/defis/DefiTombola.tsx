@@ -2,16 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState, type FormEvent } from "react";
-import { ClockIcon, DownloadIcon, EyeIcon } from "@/components/app/icons";
+import { ClockIcon, DownloadIcon, EyeIcon, PencilIcon, TrashIcon } from "@/components/app/icons";
 import { useProfile } from "@/components/profile/useProfile";
 import { PostEmbed } from "@/components/social/PostEmbed";
-import { enregistrerPublication } from "@/app/(app)/defis/actions";
+import { enregistrerPublication, supprimerPublication } from "@/app/(app)/defis/actions";
 import type { MaParticipation, Participant } from "@/lib/defis";
 import { fullName } from "@/lib/evenement";
 import { parseFacebookCompte, parseSocialLink } from "@/lib/social/links";
 import { LEGENDE_JY_SERAI, PAGE_FACEBOOK } from "@/lib/traversee/data";
 import { ACTUALISATION_TOMBOLA, CLASSEMENT_VISIBLE } from "@/lib/traversee/pitchs";
 import { toast } from "@/lib/traversee/store";
+import { Confirmer } from "../Confirmer";
 import { Modal } from "../Modal";
 import { ChoixPhotoProfil } from "../profil/ChoixPhotoProfil";
 import { Btn, Card, Champ, Note, Partie, Stat, Sur, ui } from "../ui";
@@ -33,6 +34,9 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
   const router = useRouter();
   const [changer, setChanger] = useState(false);
   const [envoi, setEnvoi] = useState(false);
+  const [aSupprimer, setASupprimer] = useState(false);
+  const [suppression, setSuppression] = useState(false);
+  const [erreurSuppression, setErreurSuppression] = useState<string | null>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const [lien, setLien] = useState("");
   const [apercu, setApercu] = useState<string | null>(null);
@@ -81,6 +85,19 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
     router.refresh();
   }
 
+  async function supprimer() {
+    setSuppression(true);
+    setErreurSuppression(null);
+    const { error } = await supprimerPublication();
+    setSuppression(false);
+    if (error) return setErreurSuppression(error);
+    setASupprimer(false);
+    setChanger(false);
+    setLien("");
+    toast("Lien supprimé : votre participation au défi est retirée.");
+    router.refresh();
+  }
+
   async function copier() {
     try {
       await navigator.clipboard.writeText(LEGENDE_JY_SERAI);
@@ -110,6 +127,11 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
             </Btn>
           </div>
         </Modal>
+      ) : null}
+      {aSupprimer ? (
+        <Confirmer titre="Supprimer le lien de votre compte ?" action="Supprimer le lien" enCours={suppression} erreur={erreurSuppression} onConfirmer={() => void supprimer()} onClose={() => setASupprimer(false)}>
+          <p>Votre participation au défi « Gagnez 3 000 000 Ar » est retirée, avec son dernier relevé de réactions. Vous pourrez soumettre un nouveau lien ensuite ; il devra être validé à nouveau par l’équipe CanCham.</p>
+        </Confirmer>
       ) : null}
       <Partie n={1} titre="Ce qu’on gagne">
         <GainTombola />
@@ -202,8 +224,27 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
                     <span>Une fois votre participation validée, l’équipe CanCham retrouve votre publication « J’y serai » sur ce compte et relève ses réactions chaque jour ouvrable, du lundi au vendredi, à 16 h. Vous n’avez rien à connecter : gardez simplement la publication en mode Public.</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Btn small variant={statut === "refuse" ? "primary" : "light"} onClick={() => setChanger(true)}>
-                      {statut === "refuse" ? "Soumettre à nouveau" : "Changer de lien"}
+                    <Btn
+                      small
+                      variant={statut === "refuse" ? "primary" : "light"}
+                      onClick={() => {
+                        setLien(lienPub);
+                        setChanger(true);
+                      }}
+                    >
+                      <PencilIcon width={15} height={15} />
+                      {statut === "refuse" ? "Modifier et soumettre à nouveau" : "Modifier le lien"}
+                    </Btn>
+                    <Btn
+                      small
+                      className="!text-[#c0174d] hover:!border-[#c0174d]"
+                      onClick={() => {
+                        setErreurSuppression(null);
+                        setASupprimer(true);
+                      }}
+                    >
+                      <TrashIcon width={15} height={15} />
+                      Supprimer le lien
                     </Btn>
                   </div>
                 </>
@@ -214,7 +255,7 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
                   </Champ>
                   <div className="flex flex-wrap gap-2">
                     <Btn variant="primary" type="submit" disabled={envoi}>
-                      {envoi ? "Envoi…" : "Soumettre"}
+                      {envoi ? "Envoi…" : changer ? "Soumettre le nouveau lien" : "Soumettre"}
                     </Btn>
                     {changer ? (
                       <Btn
@@ -227,6 +268,7 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
                       </Btn>
                     ) : null}
                   </div>
+                  {changer ? <p className={styles.court}>Le nouveau lien repasse en attente de validation par l’équipe CanCham, et le dernier relevé de réactions est remis à zéro.</p> : null}
                 </form>
               )}
             </div>

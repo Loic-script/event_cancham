@@ -55,6 +55,14 @@ export async function enregistrerPublication(lien: unknown): Promise<Resultat> {
   return { error: null };
 }
 
+export async function supprimerPublication(): Promise<Resultat> {
+  const user = await membre();
+  if (!user) return { error: SANS_ACCES };
+  await prisma.participationDefi.deleteMany({ where: { defi: "tombola", userId: user.id } });
+  rafraichir();
+  return { error: null };
+}
+
 /** Jury : note sur 20 (au demi-point) et appréciation d'une candidature pitch. */
 export async function noterPitch(id: unknown, note: unknown, avis: unknown): Promise<Resultat> {
   if (!(await admin())) return { error: "Action réservée aux administrateurs." };

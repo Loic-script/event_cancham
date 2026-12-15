@@ -77,7 +77,7 @@ function parseFacebook(u: URL): ParsedLink {
   };
 }
 
-const HORS_COMPTE = new Set(["groups", "events", "marketplace", "gaming", "login", "login.php", "home.php", "search", "hashtag", "help", "settings", "notifications", "messages", "friends", "bookmarks", "watch"]);
+const HORS_COMPTE = new Set(["groups", "events", "marketplace", "gaming", "login", "login.php", "home.php", "search", "hashtag", "help", "settings", "notifications", "messages", "friends", "bookmarks", "watch", "photo", "photo.php", "photos", "permalink.php", "story.php", "reel", "videos", "posts", "pages"]);
 
 export function parseFacebookCompte(raw: string): { ok: true; url: string } | { ok: false; message: string } {
   const u = raw.length <= 500 ? toUrl(raw) : null;
@@ -87,6 +87,8 @@ export function parseFacebookCompte(raw: string): { ok: true; url: string } | { 
   const path = u.pathname.replace(/\/+$/, "");
   const premier = (path.split("/")[1] ?? "").toLowerCase();
   const erreur = { ok: false as const, message: "Ce lien ne mène pas à un compte. Ouvrez votre profil Facebook, puis copiez son adresse." };
+  const publication = parseSocialLink(raw);
+  if (publication.ok && publication.network === "facebook") return { ok: true, url: publication.url };
   if (!premier || HORS_COMPTE.has(premier)) return erreur;
   const propre = new URL(`https://www.facebook.com${path}`);
   if (premier === "profile.php") {
