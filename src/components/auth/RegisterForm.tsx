@@ -51,6 +51,8 @@ export function RegisterForm({ next, fournisseurs, erreurSociale, initial = {} }
   const [fields, setFields] = useState({ ...emptyFields, ...initial });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [showPassword, setShowPassword] = useState(false);
+  const [consentement, setConsentement] = useState(false);
+  const [erreurConsentement, setErreurConsentement] = useState(false);
   const [seenState, setSeenState] = useState(state);
   const [dismissed, setDismissed] = useState(false);
 
@@ -94,10 +96,11 @@ export function RegisterForm({ next, fournisseurs, erreurSociale, initial = {} }
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     const found: FieldErrors = {};
     for (const name of ORDER) found[name] = validate(name, fields[name]);
-    const first = ORDER.find((name) => found[name]);
+    const first = ORDER.find((name) => found[name]) ?? (consentement ? undefined : "consentement");
     if (first) {
       e.preventDefault();
       setErrors(found);
+      setErreurConsentement(!consentement);
       const input = e.currentTarget.elements.namedItem(first);
       if (input instanceof HTMLInputElement) input.focus();
     }
@@ -202,6 +205,37 @@ export function RegisterForm({ next, fournisseurs, erreurSociale, initial = {} }
           <p id="register-password-hint" className={styles.hint}>
             {MIN_PASSWORD_LENGTH} caractères minimum.
           </p>
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.consentement}>
+            <input
+              type="checkbox"
+              id="register-consentement"
+              name="consentement"
+              value="oui"
+              checked={consentement}
+              required
+              aria-invalid={erreurConsentement ? true : undefined}
+              aria-describedby={erreurConsentement ? "register-consentement-error" : undefined}
+              onChange={(e) => {
+                setConsentement(e.target.checked);
+                setErreurConsentement(false);
+                setDismissed(true);
+              }}
+            />
+            <span>
+              J’accepte que mes coordonnées (e-mail, téléphone) soient utilisées par la CanCham Madagascar et ses partenaires, à usage interne. Elles ne sont pas partagées avec les autres participants.{" "}
+              <Link href="/confidentialite" target="_blank" className={styles.consentementLien}>
+                Politique de confidentialité
+              </Link>
+            </span>
+          </label>
+          {erreurConsentement ? (
+            <p id="register-consentement-error" className={styles.fieldError}>
+              Cochez cette case pour créer votre compte.
+            </p>
+          ) : null}
         </div>
 
         {serverError ? (

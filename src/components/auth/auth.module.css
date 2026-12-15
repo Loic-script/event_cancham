@@ -417,6 +417,37 @@
   color: var(--doux);
 }
 
+.consentement {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--texte);
+  cursor: pointer;
+}
+
+.consentement input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: var(--bleu);
+  cursor: pointer;
+}
+
+.consentement input[aria-invalid] {
+  outline: 2px solid var(--erreur);
+  outline-offset: 2px;
+}
+
+.consentementLien {
+  color: var(--bleu);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .forgot {
   margin: -12px 0;
   padding: 12px 0;

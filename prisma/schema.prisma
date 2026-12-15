@@ -37,6 +37,7 @@ model User {
   bio                   String?                      @db.VarChar(600)
   phone                 String?
   website               String?
+  consentementCoordonneesLe DateTime?                  @map("consentement_coordonnees_le")
   city                  String?
   country               String?
   billetPaye            Boolean                      @default(false) @map("billet_paye")

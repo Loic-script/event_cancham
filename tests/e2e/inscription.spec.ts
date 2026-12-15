@@ -22,6 +22,7 @@ test("inscription par le formulaire : le parcours d’accueil s’ouvre tout de 
   await page.fill("#register-email", email);
   await page.fill("#register-phone", "+261 34 12 345 67");
   await page.fill("#register-password", "Traversee2026!");
+  await page.check("#register-consentement");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
 
   await expect(page).toHaveURL(/\/bienvenue$/);
