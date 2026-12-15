@@ -49,7 +49,7 @@ export async function enregistrerPublication(lien: unknown): Promise<Resultat> {
   await prisma.participationDefi.upsert({
     where: { defi_userId: { defi: "tombola", userId: user.id } },
     create: { defi: "tombola", userId: user.id, lien: parsed.url },
-    update: { lien: parsed.url, reactions: null, commentaires: null, partages: null, releveLe: null, creeLe: new Date() },
+    update: { lien: parsed.url, reactions: null, commentaires: null, partages: null, releveLe: null, valideLe: null, retire: false, creeLe: new Date() },
   });
   rafraichir();
   return { error: null };
@@ -88,9 +88,19 @@ export async function enregistrerReleves(valeurs: unknown): Promise<Resultat & {
     lignes.push({ id, reactions: n });
   }
   const releveLe = new Date();
-  const resultats = await prisma.$transaction(lignes.map((l) => prisma.participationDefi.updateMany({ where: { id: l.id, defi: "tombola" }, data: { reactions: l.reactions, releveLe } })));
+  const resultats = await prisma.$transaction(lignes.map((l) => prisma.participationDefi.updateMany({ where: { id: l.id, defi: "tombola", valideLe: { not: null } }, data: { reactions: l.reactions, releveLe } })));
   rafraichir();
   return { error: null, enregistres: resultats.reduce((a, r) => a + r.count, 0) };
+}
+
+export async function validerParticipation(id: unknown, valide: unknown): Promise<Resultat> {
+  if (!(await admin())) return { error: "Action réservée aux administrateurs." };
+  if (typeof id !== "string") return { error: "Cette participation n’existe plus." };
+  const data = valide === true ? { valideLe: new Date(), retire: false } : { valideLe: null, retire: true };
+  const { count } = await prisma.participationDefi.updateMany({ where: { id, defi: "tombola" }, data });
+  if (!count) return { error: "Cette participation n’existe plus." };
+  rafraichir();
+  return { error: null };
 }
 
 /** Équipe : retire une publication du classement (ou la rétablit). */

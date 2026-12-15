@@ -377,6 +377,7 @@ model ParticipationDefi {
   avis         String    @default("") @db.VarChar(1000)
   noteLe       DateTime? @map("note_le")
   retire       Boolean   @default(false)
+  valideLe     DateTime? @map("valide_le")
   creeLe       DateTime  @default(now()) @map("cree_le")
   majLe        DateTime  @updatedAt @map("maj_le")
 

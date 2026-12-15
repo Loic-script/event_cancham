@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 /** Participations aux défis en base : « pitch » (vidéo et note du jury) et « tombola » (publication et réactions). */
 export type Defi = "pitch" | "tombola";
 
-export type MaParticipation = { lien: string; envoi: number; reactions: number | null; commentaires: number | null; partages: number | null; releveLe: number | null; retire: boolean };
+export type MaParticipation = { lien: string; envoi: number; reactions: number | null; commentaires: number | null; partages: number | null; releveLe: number | null; retire: boolean; valideLe: number | null };
 
 export type Participant = {
   id: string;
@@ -18,13 +18,14 @@ export type Participant = {
   reactions: number | null;
   releveLe: number | null;
   retire: boolean;
+  valideLe: number | null;
   note: { note: number; avis: string; t: number } | null;
 };
 
 export async function maParticipation(userId: number, defi: Defi): Promise<MaParticipation | null> {
   const p = await prisma.participationDefi.findUnique({ where: { defi_userId: { defi, userId } } });
   if (!p) return null;
-  return { lien: p.lien, envoi: p.creeLe.getTime(), reactions: p.reactions, commentaires: p.commentaires, partages: p.partages, releveLe: p.releveLe?.getTime() ?? null, retire: p.retire };
+  return { lien: p.lien, envoi: p.creeLe.getTime(), reactions: p.reactions, commentaires: p.commentaires, partages: p.partages, releveLe: p.releveLe?.getTime() ?? null, retire: p.retire, valideLe: p.valideLe?.getTime() ?? null };
 }
 
 /** Participants d'un défi (back-office et classement), les plus récents d'abord ; les comptes pas encore validés n'y figurent pas. */
@@ -39,6 +40,7 @@ export async function participants(defi: Defi): Promise<Participant[]> {
       reactions: true,
       releveLe: true,
       retire: true,
+      valideLe: true,
       note: true,
       avis: true,
       noteLe: true,
@@ -59,6 +61,7 @@ export async function participants(defi: Defi): Promise<Participant[]> {
     reactions: p.reactions,
     releveLe: p.releveLe?.getTime() ?? null,
     retire: p.retire,
+    valideLe: p.valideLe?.getTime() ?? null,
     note: p.note === null ? null : { note: p.note, avis: p.avis, t: (p.noteLe ?? p.creeLe).getTime() },
   }));
 }

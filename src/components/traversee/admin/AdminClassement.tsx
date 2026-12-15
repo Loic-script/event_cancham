@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { enregistrerReleves, retirerDuClassement } from "@/app/(app)/defis/actions";
+import { enregistrerReleves, retirerDuClassement, validerParticipation } from "@/app/(app)/defis/actions";
 import { TrashIcon } from "@/components/app/icons";
 import type { Participant } from "@/lib/defis";
 import { parseSocialLink } from "@/lib/social/links";
@@ -25,7 +25,9 @@ export function AdminClassement({ publications }: { publications: Participant[] 
   const [envoi, setEnvoi] = useState(false);
   const remplis = saisie ? Object.entries(saisie).filter(([, v]) => v.trim() !== "") : [];
 
-  const entrees: (EntreeClassement & { retire: boolean })[] = publications
+  const [traitement, setTraitement] = useState<string | null>(null);
+
+  const entrees: (EntreeClassement & { retire: boolean; valide: boolean; envoi: number; ent: string })[] = publications
     .map((c) => {
       const p = parseSocialLink(c.lien);
       return {
@@ -38,10 +40,14 @@ export function AdminClassement({ publications }: { publications: Participant[] 
         lien: p.ok ? p.url : c.lien,
         reseau: p.ok ? p.network : /facebook\.com/i.test(c.lien) ? "facebook" : null,
         retire: c.retire,
+        valide: c.valideLe !== null,
+        envoi: c.envoi,
+        ent: c.ent,
       };
     })
     .sort((a, b) => b.r - a.r);
-  const actives = entrees.filter((e) => !e.retire);
+  const actives = entrees.filter((e) => !e.retire && e.valide);
+  const attente = entrees.filter((e) => !e.retire && !e.valide).sort((a, b) => a.envoi - b.envoi);
   const retirees = entrees.filter((e) => e.retire);
 
   const total = actives.reduce((a, e) => a + e.r, 0);
@@ -49,11 +55,21 @@ export function AdminClassement({ publications }: { publications: Participant[] 
   const ql = q.trim().toLowerCase();
   const recherche = ql ? actives.map((e, i) => ({ e, rang: i + 1 })).filter(({ e }) => `${e.nom} ${e.sous ?? ""}`.toLowerCase().includes(ql)) : [];
 
-  async function changer(e: EntreeClassement, retire: boolean) {
+  async function changer(e: EntreeClassement & { valide?: boolean }, retire: boolean) {
     const { error } = await retirerDuClassement(e.id, retire);
     setARetirer(null);
     if (error) return toast(error);
-    toast(retire ? `Publication de ${e.nom} retirée du classement.` : `Publication de ${e.nom} rétablie dans le classement.`);
+    toast(retire ? `Publication de ${e.nom} retirée du classement.` : e.valide ? `Publication de ${e.nom} rétablie dans le classement.` : `Participation de ${e.nom} remise en attente de validation.`);
+    router.refresh();
+  }
+
+  async function valider(e: EntreeClassement, valide: boolean) {
+    if (!e.id) return;
+    setTraitement(e.id);
+    const { error } = await validerParticipation(e.id, valide);
+    setTraitement(null);
+    if (error) return toast(error);
+    toast(valide ? `Participation de ${e.nom} validée : elle entre dans le classement.` : `Participation de ${e.nom} refusée.`);
     router.refresh();
   }
 
@@ -80,7 +96,11 @@ export function AdminClassement({ publications }: { publications: Participant[] 
         <div className={styles.chiffres}>
           <div>
             <b>{actives.length}</b>
-            <small>participants</small>
+            <small>validés</small>
+          </div>
+          <div>
+            <b>{attente.length}</b>
+            <small>à valider</small>
           </div>
           <div>
             <b>{total.toLocaleString("fr-FR")}</b>
@@ -118,6 +138,35 @@ export function AdminClassement({ publications }: { publications: Participant[] 
             <p className={styles.aucune}>Aucun participant ne correspond.</p>
           )}
         </div>
+      ) : null}
+
+      {attente.length ? (
+        <Card bleed className="mb-5">
+          <div className={`${ui.pad} !pb-2`}>
+            <Sur className="!mb-0">En attente de validation · {attente.length}</Sur>
+            <p className="mt-1 text-[13.5px] text-graphite-muted">Ouvrez le compte, vérifiez que la publication « J’y serai » existe, qu’elle est en mode Public et qu’elle tague la page CanCham, puis validez.</p>
+          </div>
+          <ul className={styles.retirees}>
+            {attente.map((e) => (
+              <li key={e.id} className={styles.aValider}>
+                <AvatarInitiales nom={e.nom} photo={e.photo} size={40} />
+                <span className="min-w-0 flex-1">
+                  <strong>{e.nom}</strong>
+                  <small>{[e.ent, `soumis le ${RELEVE.format(new Date(e.envoi)).replace(":", " h ")}`].filter(Boolean).join(" · ")}</small>
+                </span>
+                <span className={cl.actions}>
+                  <LienPublication e={e} />
+                  <Btn small variant="green" disabled={traitement === e.id} onClick={() => void valider(e, true)}>
+                    Valider
+                  </Btn>
+                  <Btn small disabled={traitement === e.id} onClick={() => void valider(e, false)}>
+                    Refuser
+                  </Btn>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
       ) : null}
 
       <form onSubmit={(ev) => void enregistrerSaisie(ev)}>
@@ -190,7 +239,7 @@ export function AdminClassement({ publications }: { publications: Participant[] 
       {retirees.length ? (
         <Card bleed className="mt-5">
           <div className={`${ui.pad} !pb-2`}>
-            <Sur className="!mb-0">Publications retirées · {retirees.length}</Sur>
+            <Sur className="!mb-0">Retirées ou refusées · {retirees.length}</Sur>
           </div>
           <ul className={styles.retirees}>
             {retirees.map((e) => (

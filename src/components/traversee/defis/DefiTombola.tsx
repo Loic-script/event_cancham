@@ -46,9 +46,9 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
 
   const lienPub = maPublication?.lien ?? "";
   const moiR = maPublication?.reactions ?? null;
-  const moiRetire = Boolean(maPublication?.retire);
+  const statut = !maPublication ? null : maPublication.retire ? "refuse" : maPublication.valideLe ? "valide" : "attente";
   const entrees: EntreeClassement[] = classement
-    .filter((c) => !c.retire)
+    .filter((c) => !c.retire && c.valideLe !== null)
     .map((c) => {
       const p = parseSocialLink(c.lien);
       const moi = c.userId === monId;
@@ -77,7 +77,7 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
     if (error) return toast(error);
     setLien("");
     setChanger(false);
-    toast(CLASSEMENT_VISIBLE ? "Compte Facebook enregistré : vous entrez dans le classement." : "Compte Facebook enregistré pour le défi.");
+    toast("Participation soumise : en attente de validation par l’équipe CanCham.");
     router.refresh();
   }
 
@@ -181,20 +181,29 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
               <h3>Collez ici le lien de votre compte Facebook</h3>
               {lienPub && !changer ? (
                 <>
-                  <Note>
-                    Compte Facebook enregistré :{" "}
-                    <a href={lienPub} target="_blank" rel="noopener noreferrer" className="font-bold underline-offset-4 hover:underline" style={{ overflowWrap: "anywhere" }}>
-                      {lienPub}
-                    </a>
+                  <Note tone={statut === "valide" ? "green" : statut === "refuse" ? "red" : "blue"} className="grid gap-1">
+                    <b>
+                      {statut === "valide"
+                        ? "Participation validée par l’équipe CanCham."
+                        : statut === "refuse"
+                          ? "Participation non validée par l’équipe CanCham. Vérifiez le lien de votre compte et que votre publication est en mode Public, puis soumettez-la à nouveau."
+                          : "Participation soumise : en attente de validation par l’équipe CanCham."}
+                    </b>
+                    <span>
+                      Compte :{" "}
+                      <a href={lienPub} target="_blank" rel="noopener noreferrer" className="font-bold underline-offset-4 hover:underline" style={{ overflowWrap: "anywhere" }}>
+                        {lienPub}
+                      </a>
+                    </span>
                   </Note>
                   {parsed?.ok ? <PostEmbed link={parsed} height={320} /> : null}
                   <div className={styles.consigne}>
                     <strong>Suivi des réactions</strong>
-                    <span>L’équipe CanCham retrouve votre publication « J’y serai » sur ce compte et relève ses réactions chaque jour ouvrable, du lundi au vendredi, à 16 h. Vous n’avez rien à connecter : gardez simplement la publication en mode Public.</span>
+                    <span>Une fois votre participation validée, l’équipe CanCham retrouve votre publication « J’y serai » sur ce compte et relève ses réactions chaque jour ouvrable, du lundi au vendredi, à 16 h. Vous n’avez rien à connecter : gardez simplement la publication en mode Public.</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Btn small onClick={() => setChanger(true)}>
-                      Changer de lien
+                    <Btn small variant={statut === "refuse" ? "primary" : "light"} onClick={() => setChanger(true)}>
+                      {statut === "refuse" ? "Soumettre à nouveau" : "Changer de lien"}
                     </Btn>
                   </div>
                 </>
@@ -205,7 +214,7 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
                   </Champ>
                   <div className="flex flex-wrap gap-2">
                     <Btn variant="primary" type="submit" disabled={envoi}>
-                      {envoi ? "Enregistrement…" : "Enregistrer"}
+                      {envoi ? "Envoi…" : "Soumettre"}
                     </Btn>
                     {changer ? (
                       <Btn
@@ -228,7 +237,13 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
               <h3>Suivez l’évolution du classement</h3>
               {CLASSEMENT_VISIBLE ? (
                 <p className={styles.court}>
-                  {!lienPub ? "Votre publication entre dans le classement dès que le lien de votre compte est enregistré. " : moiRetire ? "Votre publication a été retirée du classement par l’équipe CanCham. " : "Votre publication est dans le classement. "}
+                  {!lienPub
+                    ? "Votre publication entre dans le classement dès que l’équipe CanCham a validé votre participation. "
+                    : statut === "refuse"
+                      ? "Votre participation n’a pas été validée par l’équipe CanCham. "
+                      : statut === "attente"
+                        ? "Votre participation est en attente de validation. "
+                        : "Votre publication est dans le classement. "}
                   {ACTUALISATION_TOMBOLA}{" "}
                   <a
                     href="#suivi-tombola"
@@ -241,7 +256,13 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
                   </a>
                 </p>
               ) : (
-                <p className={styles.court}>{lienPub ? "Votre compte est enregistré : les réactions de votre publication sont relevées chaque jour ouvrable à 16 h." : "Enregistrez le lien de votre compte Facebook pour suivre les réactions de votre publication."} Le classement des publications sera affiché ici prochainement.</p>
+                <p className={styles.court}>{statut === "valide"
+                    ? "Votre participation est validée : les réactions de votre publication sont relevées chaque jour ouvrable à 16 h."
+                    : statut === "attente"
+                      ? "Votre participation est en attente de validation par l’équipe CanCham."
+                      : statut === "refuse"
+                        ? "Votre participation n’a pas été validée : soumettez-la à nouveau."
+                        : "Soumettez le lien de votre compte Facebook pour participer."} Le classement des publications sera affiché ici prochainement.</p>
               )}
             </div>
           </li>
@@ -275,8 +296,12 @@ export function DefiTombola({ maPublication, classement, monId }: DefiTombolaPro
             value={lienPub && moiR !== null ? moiR : "—"}
             text={
               !lienPub
-                ? CLASSEMENT_VISIBLE ? "Enregistrez le lien de votre compte Facebook pour entrer dans le classement" : "Enregistrez le lien de votre compte Facebook pour suivre vos réactions"
-                : moiR !== null && maPublication?.releveLe
+                ? "Soumettez le lien de votre compte Facebook pour participer"
+                : statut === "attente"
+                  ? "En attente de validation par l’équipe CanCham"
+                  : statut === "refuse"
+                    ? "Participation non validée : soumettez-la à nouveau"
+                    : moiR !== null && maPublication?.releveLe
                   ? `réactions · relevé le ${RELEVE.format(new Date(maPublication.releveLe)).replace(":", " h ")}`
                   : "Premier relevé au prochain jour ouvrable, à 16 h."
             }
