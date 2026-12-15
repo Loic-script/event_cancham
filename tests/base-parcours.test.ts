@@ -59,10 +59,13 @@ test("compte en attente : profil à compléter, règlement du billet, puis parco
   ids.push(u.id);
   assert.equal(await lib.pageApresConnexion(u.id), "/inscription/completer");
 
-  // Coordonnées complètes : le billet se règle avant le parcours, même s'il n'est pas commencé.
+  // Coordonnées complètes : le parcours d'accueil s'ouvre, puis l'attente de validation une fois terminé.
   await prisma.user.update({ where: { id: u.id }, data: { phone: "+261340000000" } });
+  assert.equal(await lib.pageApresConnexion(u.id), "/bienvenue");
+  assert.equal(await lib.pageApresConnexion(u.id, "/annuaire"), "/bienvenue");
+  await prisma.parcoursAccueil.create({ data: { userId: u.id, termineLe: new Date() } });
   assert.equal(await lib.pageApresConnexion(u.id), "/en-attente");
-  assert.equal(await lib.pageApresConnexion(u.id, "/annuaire"), "/en-attente");
+  await prisma.parcoursAccueil.delete({ where: { userId: u.id } });
 
   // Billet réglé : l'accès est ouvert ; le parcours d'accueil s'affiche à l'arrivée, pas à une connexion.
   await prisma.user.update({ where: { id: u.id }, data: { statut: "ACTIF" } });

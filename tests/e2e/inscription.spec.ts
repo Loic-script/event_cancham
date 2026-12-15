@@ -13,7 +13,7 @@ test.afterAll(() => {
   supprimer([paye.id, ...(u ? [u.id] : [])]);
 });
 
-test("inscription par le formulaire : l’inscription attend la validation de l’équipe", async ({ page }) => {
+test("inscription par le formulaire : le parcours d’accueil s’ouvre tout de suite", async ({ page }) => {
   await page.goto("/inscription");
   await page.fill("#register-lastName", "Rakoto");
   await page.fill("#register-firstName", "Miora");
@@ -24,10 +24,7 @@ test("inscription par le formulaire : l’inscription attend la validation de l�
   await page.fill("#register-password", "Traversee2026!");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
 
-  await expect(page).toHaveURL(/\/en-attente$/);
-  await expect(page.getByText("Inscription en cours de validation")).toBeVisible();
-  await page.goto("/bienvenue");
-  await expect(page).toHaveURL(/\/en-attente$/);
+  await expect(page).toHaveURL(/\/bienvenue$/);
 
   const u = utilisateur(email);
   expect(u?.statut).toBe("EN_ATTENTE");
