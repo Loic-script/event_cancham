@@ -57,11 +57,12 @@ export function ChoixCouverture({ small = false, retrait = true, compact = false
         label={
           <>
             <ImageIcon width={16} height={16} />
-            {envoi ? "Envoi…" : couverture ? "Changer la couverture" : "Ajouter une couverture"}
+            {envoi ? "Envoi…" : couverture ? (compact ? "Changer" : "Changer la couverture") : "Ajouter une couverture"}
           </>
         }
         accept="image/jpeg,image/png,image/webp"
         aria-label="Choisir ma photo de couverture"
+        title={compact && couverture ? "Changer la couverture" : undefined}
         disabled={envoi}
         onChange={(e) => {
           const f = e.target.files?.[0];
@@ -70,13 +71,13 @@ export function ChoixCouverture({ small = false, retrait = true, compact = false
         }}
       />
       {onRepositionner && couverture ? (
-        <Btn small={small} className={compact ? "!px-2.5" : ""} onClick={onRepositionner} disabled={envoi} aria-label="Repositionner la couverture" title={compact ? "Repositionner la couverture" : undefined}>
+        <Btn small={small} className={compact ? "!w-[34px] !px-0 max-[900px]:!w-[38px]" : ""} onClick={onRepositionner} disabled={envoi} aria-label="Repositionner la couverture" title={compact ? "Repositionner la couverture" : undefined}>
           <MoveVerticalIcon width={15} height={15} />
           {compact ? null : "Repositionner"}
         </Btn>
       ) : null}
       {retrait && couverture ? (
-        <Btn small={small} className={`!text-[#b42318] ${compact ? "!px-2.5" : ""}`} onClick={retirer} disabled={envoi} aria-label="Retirer ma photo de couverture" title={compact ? "Retirer la couverture" : undefined}>
+        <Btn small={small} className={`!text-[#b42318] ${compact ? "!w-[34px] !px-0 max-[900px]:!w-[38px]" : ""}`} onClick={retirer} disabled={envoi} aria-label="Retirer ma photo de couverture" title={compact ? "Retirer la couverture" : undefined}>
           <TrashIcon width={15} height={15} />
           {compact ? null : "Retirer"}
         </Btn>
