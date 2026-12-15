@@ -27,7 +27,7 @@ after(async () => {
 test("une demande réserve l'emplacement et occupe les deux personnes", { skip: sansBase }, async () => {
   assert.equal(await lib.creerDemande(aina, bodo, 0, 0), null);
   // Même créneau : Bodo est déjà pris, même sur un autre emplacement.
-  assert.match((await lib.creerDemande(cela, bodo, 0, 1)) ?? "", /rendez-vous existe déjà/);
+  assert.match((await lib.creerDemande(cela, bodo, 0, 1)) ?? "", /moment existe déjà/);
   // Même emplacement au même créneau, avec une autre personne libre.
   assert.match((await lib.creerDemande(cela, aina, 0, 0)) ?? "", /emplacement/);
   // Autre créneau : libre.

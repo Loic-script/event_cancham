@@ -53,7 +53,7 @@ const CONTENU: Record<EtapeId, Contenu> = {
     photo: "reseau",
     sur: "Vous et votre entreprise",
     titre: ["Présentez", "votre entreprise."],
-    lead: "Vos nom, entreprise, fonction et téléphone viennent de votre inscription : vérifiez-les, puis ajoutez votre secteur et ce que vous venez chercher. C’est ce que les autres participants lisent avant de vous proposer un rendez-vous B2B.",
+    lead: "Vos nom, entreprise, fonction et téléphone viennent de votre inscription : vérifiez-les, puis ajoutez votre secteur et ce que vous venez chercher. C’est ce que les autres participants lisent avant de vous proposer un moment B2B.",
     points: ["Visible dans l’annuaire des participants", "Le secteur sert aux filtres de recherche", "Quelques mots de présentation suffisent"],
     carteSur: "Vous et votre entreprise",
     carteTitre: "Vos informations",
@@ -194,7 +194,7 @@ export function Parcours(props: ParcoursProps) {
               <h1 className={styles.titre}>
                 Tout est <em>prêt.</em>
               </h1>
-              <p className={styles.lead}>Tout est en place pour le 19 février. Les deux défis, l’annuaire, les rendez-vous B2B, la messagerie et le programme vous attendent dans l’espace participant.</p>
+              <p className={styles.lead}>Tout est en place pour le 19 février. Les deux défis, l’annuaire, les moments B2B, la messagerie et le programme vous attendent dans l’espace participant.</p>
               <AuthCountdown target={event.date} initialRemaining={props.restant} />
               <ul className={styles.faits} aria-label="Le gala">
                 <li>

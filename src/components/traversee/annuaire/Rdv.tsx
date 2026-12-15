@@ -47,23 +47,23 @@ export function Rdv({ rdv }: { rdv: RdvVue[] }) {
 
   return (
     <>
-      <PageHead title="Mes" accent="rendez-vous" text="Vos demandes envoyées, celles que vous recevez et vos rendez-vous confirmés pour le 19 février." photo="rdv">
+      <PageHead title="Mes" accent="moments" text="Vos demandes envoyées, celles que vous recevez et vos moments confirmés pour le 19 février, quinze minutes chacun." photo="rdv">
         <Btn variant="primary" href="/annuaire">
           <PlusIcon width={16} height={16} />
-          Demander un rendez-vous
+          Prendre un moment
         </Btn>
       </PageHead>
       <Note className="mb-4">
-        Quand vous envoyez une demande, l’heure et l’emplacement vous sont réservés pendant 48 heures. Le rendez-vous est confirmé dès que votre interlocuteur valide. Sans réponse sous 48 heures, l’emplacement est libéré. Pour une demande reçue, vous pouvez valider, décliner, ou proposer un autre créneau.
+        Quand vous envoyez une demande, l’heure et l’emplacement vous sont réservés pendant 48 heures. Le moment est confirmé dès que votre interlocuteur valide. Sans réponse sous 48 heures, l’emplacement est libéré. Pour une demande reçue, vous pouvez valider, décliner, ou proposer un autre créneau.
       </Note>
       <div className={`${ui.g4} mb-5`}>
-        <Stat label="Confirmés" value={confirmes.length} text="rendez-vous" />
+        <Stat label="Confirmés" value={confirmes.length} text={confirmes.length > 1 ? "moments" : "moment"} />
         <Stat label="Envoyées" value={attente.length} text="en attente de validation" />
         <Stat label="Reçues" value={recues.length} text="à valider par vous" />
-        <Stat label="Prochain" value={pro ? CRENEAUX[pro.ci] : "—"} text={pro ? `${pro.avec.nom} · ${LIEUX[pro.li].nom}` : "Aucun rendez-vous confirmé"} />
+        <Stat label="Prochain" value={pro ? CRENEAUX[pro.ci] : "—"} text={pro ? `${pro.avec.nom} · ${LIEUX[pro.li].nom}` : "Aucun moment confirmé"} />
       </div>
 
-      <h2 className="mb-3 font-display text-[18px] text-graphite">Rendez-vous confirmés</h2>
+      <h2 className="mb-3 font-display text-[18px] text-graphite">Moments confirmés</h2>
       <div className="mb-6 grid gap-4">
         {confirmes.length ? (
           confirmes.map((r) => (
@@ -71,7 +71,7 @@ export function Rdv({ rdv }: { rdv: RdvVue[] }) {
               <Quand ci={r.ci} />
               <div className="min-w-0">
                 <h3>{avecQui(r)}</h3>
-                <p>{LIEUX[r.li].nom} · 20 minutes</p>
+                <p>{LIEUX[r.li].nom} · 15 minutes</p>
                 <div className="mt-1.5">
                   <Puce tone="green">Confirmé</Puce>
                 </div>
@@ -80,15 +80,15 @@ export function Rdv({ rdv }: { rdv: RdvVue[] }) {
                 <Btn small href={`/messages/avec/${r.avec.id}`}>
                   Envoyer un message
                 </Btn>
-                <Btn small className="!text-[#b42318]" disabled={occupe === r.id} onClick={() => void agir(r, () => annulerRdv(r.id), `Rendez-vous avec ${r.avec.nom} annulé : l’emplacement est libéré.`)}>
+                <Btn small className="!text-[#b42318]" disabled={occupe === r.id} onClick={() => void agir(r, () => annulerRdv(r.id), `Moment avec ${r.avec.nom} annulé : l’emplacement est libéré.`)}>
                   Annuler
                 </Btn>
               </div>
               <textarea
                 defaultValue={r.note}
                 maxLength={1000}
-                placeholder="Vos notes après le rendez-vous : besoins, suite à donner… (visibles par vous seul)"
-                aria-label={`Notes sur le rendez-vous avec ${r.avec.nom}`}
+                placeholder="Vos notes après le moment : besoins, suite à donner… (visibles par vous seul)"
+                aria-label={`Notes sur le moment avec ${r.avec.nom}`}
                 onBlur={async (e) => {
                   if (e.target.value.trim() === r.note) return;
                   const { error } = await noterRdv(r.id, e.target.value);
@@ -98,7 +98,7 @@ export function Rdv({ rdv }: { rdv: RdvVue[] }) {
             </Card>
           ))
         ) : (
-          <Vide>Aucun rendez-vous confirmé pour l’instant.</Vide>
+          <Vide>Aucun moment confirmé pour l’instant.</Vide>
         )}
       </div>
 
@@ -110,7 +110,7 @@ export function Rdv({ rdv }: { rdv: RdvVue[] }) {
               <Quand ci={r.ci} />
               <div className="min-w-0">
                 <h3>{avecQui(r)}</h3>
-                <p>{LIEUX[r.li].nom} · 20 minutes</p>
+                <p>{LIEUX[r.li].nom} · 15 minutes</p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {r.etat === "attente" ? (
                     <>
@@ -161,14 +161,14 @@ export function Rdv({ rdv }: { rdv: RdvVue[] }) {
               <div className="min-w-0">
                 <h3>{avecQui(r)}</h3>
                 <p>
-                  Vous propose {CRENEAUX[r.ci]}, {LIEUX[r.li].nom} · 20 minutes
+                  Vous propose {CRENEAUX[r.ci]}, {LIEUX[r.li].nom} · 15 minutes
                 </p>
                 <div className="mt-1.5">
                   <Puce tone="red">En attente de votre réponse</Puce>
                 </div>
               </div>
               <div className={styles.rdvAct}>
-                <Btn small variant="primary" disabled={occupe === r.id} onClick={() => void agir(r, () => repondreRdv(r.id, "valider"), `Rendez-vous confirmé à ${CRENEAUX[r.ci]}, ${LIEUX[r.li].nom}.`)}>
+                <Btn small variant="primary" disabled={occupe === r.id} onClick={() => void agir(r, () => repondreRdv(r.id, "valider"), `Moment confirmé à ${CRENEAUX[r.ci]}, ${LIEUX[r.li].nom}.`)}>
                   Valider
                 </Btn>
                 <Btn small href={`/messages/avec/${r.avec.id}`}>

@@ -239,7 +239,7 @@ export function EtapeEntreprise({ initial, nav, onFait }: { initial: ProfilEntre
             ))}
           </select>
         </Champ>
-        <Champ label="Ce que vous venez chercher à La Traversée" htmlFor="pa-bio" compteur={`${f.bio.length} / 600`} aide="Facultatif. Partenaires, clients, financement, inspiration… Les autres participants le lisent avant de vous proposer un rendez-vous.">
+        <Champ label="Ce que vous venez chercher à La Traversée" htmlFor="pa-bio" compteur={`${f.bio.length} / 600`} aide="Facultatif. Partenaires, clients, financement, inspiration… Les autres participants le lisent avant de vous proposer un moment.">
           <textarea id="pa-bio" className={styles.saisie} value={f.bio} onChange={maj("bio")} maxLength={600} placeholder="Par exemple : nous cherchons un distributeur au Canada pour nos épices." />
         </Champ>
         {erreur ? (

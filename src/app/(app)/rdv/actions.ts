@@ -8,7 +8,7 @@ import { aAccesEspace, getCurrentUser } from "@/lib/session";
 type Resultat = { error: string | null };
 
 const SANS_ACCES = "Votre session a expiré ou votre accès n’est pas encore validé.";
-const INTROUVABLE = "Ce rendez-vous n’existe plus.";
+const INTROUVABLE = "Ce moment n’existe plus.";
 
 async function membre() {
   const user = await getCurrentUser();
@@ -33,7 +33,7 @@ export async function chargerDisponibilites(avec: unknown, sauf?: unknown): Prom
   const user = await membre();
   if (!user) return { error: SANS_ACCES };
   const id = await interlocuteurValide(user.id, avec);
-  if (!id) return { error: "Ce participant n’est pas disponible pour un rendez-vous." };
+  if (!id) return { error: "Ce participant n’est pas disponible pour un moment." };
   return { error: null, dispo: await disponibilites(user.id, id, typeof sauf === "string" ? sauf : undefined) };
 }
 
@@ -45,7 +45,7 @@ export async function demanderRdv(avec: unknown, ci: unknown, li: unknown, rempl
   const user = await membre();
   if (!user) return { error: SANS_ACCES };
   const id = await interlocuteurValide(user.id, avec);
-  if (!id) return { error: "Ce participant n’est pas disponible pour un rendez-vous." };
+  if (!id) return { error: "Ce participant n’est pas disponible pour un moment." };
   if (!creneauValide(ci) || !lieuValide(li)) return { error: "Choisissez une heure et un emplacement." };
 
   if (typeof remplace === "string") {

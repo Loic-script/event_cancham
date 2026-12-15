@@ -30,7 +30,7 @@ export default function MentionsLegalesPage() {
       <section>
         <h2>La plateforme</h2>
         <p>
-          La Traversée accompagne les participants avant, pendant et après le gala du {event.dateLabel.toLowerCase()}, au {event.venue}, {event.city}. Elle réunit l’inscription, le billet à code QR, le programme, l’annuaire des participants, la messagerie, les rendez-vous, les défis, les ressources, les photos et le livre d’or.
+          La Traversée accompagne les participants avant, pendant et après le gala du {event.dateLabel.toLowerCase()}, au {event.venue}, {event.city}. Elle réunit l’inscription, le billet à code QR, le programme, l’annuaire des participants, la messagerie, les moments B2B, les défis, les ressources, les photos et le livre d’or.
         </p>
       </section>
 

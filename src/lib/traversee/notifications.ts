@@ -51,9 +51,9 @@ export function notificationsParticipant(s: TraverseeState, o: { maintenant: num
   for (const r of o.rdv) {
     const id = `rdv-${r.id}`;
     const qui = r.ent ? `${r.nom} · ${r.ent}` : r.nom;
-    if (r.genre === "demande") liste.push({ id, type: "rdv", titre: `${qui} vous propose un rendez-vous`, texte: `${r.quand} · 20 minutes`, href: "/rdv", t: r.t, quand: "À valider", acteur: r.nom, lue: lue(s, id) });
-    else if (r.genre === "confirme") liste.push({ id, type: "rdv", titre: `${r.nom} a validé votre rendez-vous`, texte: `${r.quand} · 20 minutes`, href: "/rdv", t: r.t, acteur: r.nom, lue: lue(s, id) });
-    else liste.push({ id, type: "rdv", titre: `${r.nom} a décliné votre demande de rendez-vous`, texte: "L’emplacement est libéré : proposez un autre créneau.", href: "/rdv", t: r.t, acteur: r.nom, lue: lue(s, id) });
+    if (r.genre === "demande") liste.push({ id, type: "rdv", titre: `${qui} vous propose un moment`, texte: `${r.quand} · 15 minutes`, href: "/rdv", t: r.t, quand: "À valider", acteur: r.nom, lue: lue(s, id) });
+    else if (r.genre === "confirme") liste.push({ id, type: "rdv", titre: `${r.nom} a validé votre moment`, texte: `${r.quand} · 15 minutes`, href: "/rdv", t: r.t, acteur: r.nom, lue: lue(s, id) });
+    else liste.push({ id, type: "rdv", titre: `${r.nom} a décliné votre demande de moment`, texte: "L’emplacement est libéré : proposez un autre créneau.", href: "/rdv", t: r.t, acteur: r.nom, lue: lue(s, id) });
   }
 
   if (o.creeLe) {

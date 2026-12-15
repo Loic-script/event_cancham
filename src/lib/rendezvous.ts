@@ -82,7 +82,7 @@ async function conflit(tx: Prisma.TransactionClient, ci: number, li: number, per
   if (await tx.rendezVousB2B.count({ where: { ...autres, lieu: li } })) return "Cet emplacement vient d’être réservé. Choisissez-en un autre.";
   for (const id of personnes) {
     // AND : le filtre « actif » a lui-même un OR, qu'un second OR au même niveau écraserait (une demande déclinée bloquerait encore la personne).
-    if (await tx.rendezVousB2B.count({ where: { AND: [autres, { OR: [{ demandeurId: id }, { destinataireId: id }] }] } })) return "Un rendez-vous existe déjà à cette heure. Choisissez un autre créneau.";
+    if (await tx.rendezVousB2B.count({ where: { AND: [autres, { OR: [{ demandeurId: id }, { destinataireId: id }] }] } })) return "Un moment existe déjà à cette heure. Choisissez un autre créneau.";
   }
   return null;
 }

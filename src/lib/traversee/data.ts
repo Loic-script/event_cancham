@@ -31,7 +31,7 @@ export const ACTUS: Actu[] = [
 ];
 
 export const CRENEAUX: string[] = [];
-for (let hh = 10; hh < 17; hh++) for (let mm = 0; mm < 60; mm += 20) CRENEAUX.push(`${hh} h ${String(mm).padStart(2, "0")}`);
+for (let hh = 10; hh < 17; hh++) for (let mm = 0; mm < 60; mm += 15) CRENEAUX.push(`${hh} h ${String(mm).padStart(2, "0")}`);
 export const LIEUX = [
   { nom: "Espace B2B A", desc: "Premier emplacement" },
   { nom: "Espace B2B B", desc: "Deuxième emplacement" },
@@ -56,7 +56,7 @@ export const DESTINATIONS: { href: string; label: string; nom: string }[] = [
   { href: "/defis/pitch", label: "Voir les défis", nom: "Gagnez un voyage au Canada" },
   { href: "/defis/tombola", label: "Voir le défi 3 000 000 Ar", nom: "Gagnez 3 000 000 Ar" },
   { href: "/annuaire", label: "Voir l’annuaire", nom: "Annuaire" },
-  { href: "/rdv", label: "Mes rendez-vous", nom: "Mes rendez-vous" },
+  { href: "/rdv", label: "Mes moments", nom: "Mes moments" },
   { href: "/messages", label: "Écrire à l’équipe", nom: "Messagerie" },
   { href: "/ressources", label: "Voir les ressources", nom: "Ressources" },
   { href: "/photos", label: "Voir les photos", nom: "Photos et vidéos" },

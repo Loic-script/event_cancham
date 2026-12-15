@@ -61,7 +61,7 @@ function Liste({ participants, admin = false, mesRdv = [] }: Props) {
     <>
       {!admin && mesRdv.length ? (
         <Card pad bleed className="mb-4">
-          <Sur>Mes rendez-vous du 19 février</Sur>
+          <Sur>Mes moments du 19 février</Sur>
           <ul className={ui.liste}>
             {mesRdv.map((r) => (
               <li key={r.id}>
@@ -75,7 +75,7 @@ function Liste({ participants, admin = false, mesRdv = [] }: Props) {
             ))}
           </ul>
           <Btn href="/rdv" className="mt-3">
-            Gérer mes rendez-vous
+            Gérer mes moments
           </Btn>
         </Card>
       ) : null}
@@ -123,7 +123,7 @@ function Liste({ participants, admin = false, mesRdv = [] }: Props) {
                         Écrire
                       </Btn>
                       <Btn small onClick={() => setRdv({ id: p.userId, nom: p.nom, ent: p.ent })}>
-                        Rendez-vous
+                        Prendre un moment
                       </Btn>
                     </>
                   )}

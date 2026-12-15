@@ -23,7 +23,7 @@ test("demande de rendez-vous depuis l'annuaire, validée par l'autre participant
   const a = await ctxA.newPage();
   await a.goto("/annuaire");
   const ficheBodo = a.locator("main [class*=fiche]", { hasText: nomBodo });
-  await ficheBodo.getByRole("button", { name: "Rendez-vous" }).click();
+  await ficheBodo.getByRole("button", { name: "Prendre un moment" }).click();
   const dialogue = a.getByRole("dialog");
   await expect(dialogue.locator("#r-heure")).toBeEnabled();
   // Le quatrième créneau, moins exposé aux autres tests ; puis le premier emplacement libre.
@@ -40,13 +40,13 @@ test("demande de rendez-vous depuis l'annuaire, validée par l'autre participant
   const recues = b.locator("h2", { hasText: "Demandes reçues" }).locator("xpath=following-sibling::div[1]");
   await expect(recues).toContainText(nomAina);
   await recues.getByRole("button", { name: "Valider" }).click();
-  const confirmesB = b.locator("h2", { hasText: "Rendez-vous confirmés" }).locator("xpath=following-sibling::div[1]");
+  const confirmesB = b.locator("h2", { hasText: "Moments confirmés" }).locator("xpath=following-sibling::div[1]");
   await expect(confirmesB).toContainText(nomAina);
   await expect(confirmesB).toContainText("Confirmé");
 
   // Aina le voit confirmé.
   await a.goto("/rdv");
-  const confirmesA = a.locator("h2", { hasText: "Rendez-vous confirmés" }).locator("xpath=following-sibling::div[1]");
+  const confirmesA = a.locator("h2", { hasText: "Moments confirmés" }).locator("xpath=following-sibling::div[1]");
   await expect(confirmesA).toContainText(nomBodo);
   await expect(confirmesA).toContainText("Confirmé");
 

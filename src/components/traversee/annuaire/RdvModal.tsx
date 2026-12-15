@@ -17,7 +17,7 @@ type RdvModalProps = {
   onClose: () => void;
 };
 
-/** Demande de rendez-vous B2B : créneaux et emplacements réellement libres pour les deux participants. */
+/** Demande de moment B2B : créneaux et emplacements réellement libres pour les deux participants. */
 export function RdvModal({ avec, remplace, onClose }: RdvModalProps) {
   const router = useRouter();
   const [dispo, setDispo] = useState<Disponibilites | null>(null);
@@ -53,11 +53,11 @@ export function RdvModal({ avec, remplace, onClose }: RdvModalProps) {
   }
 
   return (
-    <Modal onClose={onClose} label={`Rendez-vous avec ${avec.nom}`} size="large">
+    <Modal onClose={onClose} label={`Prendre un moment avec ${avec.nom}`} size="large">
       <div>
-        <Sur>Rendez-vous B2B · 19 février</Sur>
+        <Sur>Prendre un moment · 19 février</Sur>
         <h3 className="font-display text-[20px] text-graphite">{titre}</h3>
-        <p className="text-graphite-muted">Vingt minutes, sur l’un des trois emplacements dédiés. L’emplacement vous est réservé 48 heures, le temps que {avec.nom} valide.</p>
+        <p className="text-graphite-muted">Quinze minutes, sur l’un des trois emplacements dédiés. L’emplacement vous est réservé 48 heures, le temps que {avec.nom} valide.</p>
       </div>
       {erreur ? <Note tone="red">{erreur}</Note> : null}
       <Champ label="Heure" htmlFor="r-heure">
@@ -79,7 +79,7 @@ export function RdvModal({ avec, remplace, onClose }: RdvModalProps) {
             return (
               <option key={c} value={i} disabled={moi || lui || plein}>
                 {c}
-                {moi ? " · vous avez déjà un rendez-vous" : lui ? ` · ${avec.nom} n’est pas disponible` : plein ? " · complet" : ""}
+                {moi ? " · vous avez déjà un moment" : lui ? ` · ${avec.nom} n’est pas disponible` : plein ? " · complet" : ""}
               </option>
             );
           })}

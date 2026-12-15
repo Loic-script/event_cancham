@@ -33,7 +33,7 @@ export default function ConfidentialitePage() {
             <strong>Défi « J’y serai » :</strong> le lien de votre compte Facebook que vous inscrivez, et le nombre de réactions de votre publication publique « J’y serai », relevé par l’équipe CanCham chaque jour ouvrable pour établir le classement. Aucune connexion à votre compte Facebook n’est demandée.
           </li>
           <li>
-            <strong>Vos contenus :</strong> publications, photos, vidéos, messages, demandes de rendez-vous, vidéos du livre d’or et liens de pitch que vous partagez sur la plateforme.
+            <strong>Vos contenus :</strong> publications, photos, vidéos, messages, demandes de moments, vidéos du livre d’or et liens de pitch que vous partagez sur la plateforme.
           </li>
           <li>
             <strong>Votre billet :</strong> son code et son statut, utilisés pour le contrôle à l’entrée du gala.
@@ -45,7 +45,7 @@ export default function ConfidentialitePage() {
         <h2>Pourquoi nous les utilisons</h2>
         <ul>
           <li>Gérer votre inscription, votre billet et votre accès au gala.</li>
-          <li>Vous faire apparaître dans l’annuaire des participants et permettre la mise en relation (messages, rendez-vous).</li>
+          <li>Vous faire apparaître dans l’annuaire des participants et permettre la mise en relation (messages, moments).</li>
           <li>Organiser les défis et publier leurs classements.</li>
           <li>Vous informer des annonces et du programme de l’événement.</li>
         </ul>
