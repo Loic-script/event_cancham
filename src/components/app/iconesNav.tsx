@@ -17,7 +17,9 @@ import {
   MessageCircleOutlineIcon,
   QrIcon,
   ShieldCheckIcon,
+  TicketIcon,
   TrophyIcon,
+  UserIcon,
   UsersIcon,
   type IconProps,
 } from "./icons";
@@ -91,6 +93,20 @@ const AppareilPlein = plein(
   "AppareilPlein",
   <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />,
   <circle cx="12" cy="13" r="3.25" fill="none" />,
+);
+
+const ProfilPlein = plein(
+  "ProfilPlein",
+  <>
+    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2Z" />
+    <circle cx="12" cy="7" r="4" />
+  </>,
+);
+
+const BilletPlein = plein(
+  "BilletPlein",
+  <path d="M2 9a3 3 0 0 1 0 6v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a3 3 0 0 1 0-6V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />,
+  <path d="M13 5v2M13 11v2M13 17v2" fill="none" />,
 );
 
 const PersonnesPlein = plein(
@@ -183,6 +199,8 @@ export const ICONES = {
   fauteuil: { contour: ArmchairIcon, plein: FauteuilPlein },
   livre: { contour: BookIcon, plein: LivrePlein },
   cloche: { contour: BellIcon, plein: ClochePleine },
+  profil: { contour: UserIcon, plein: ProfilPlein },
+  billet: { contour: TicketIcon, plein: BilletPlein },
 } satisfies Record<string, IconeNav>;
 
 export function IconeNavigation({ icone, active, ...props }: { icone: IconeNav; active: boolean } & IconProps) {

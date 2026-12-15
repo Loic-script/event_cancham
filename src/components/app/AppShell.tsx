@@ -42,6 +42,13 @@ const NAV: NavSection[] = [
       { href: "/ressources", label: "Ressources", icon: ICONES.dossier },
     ],
   },
+  {
+    titre: "Mon compte",
+    items: [
+      { href: "/billet", label: "Mon billet", icon: ICONES.billet },
+      { href: "/profil", label: "Mon profil", icon: ICONES.profil },
+    ],
+  },
 ];
 
 const NAV_ADMIN: NavSection[] = [
